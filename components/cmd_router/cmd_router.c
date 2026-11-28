@@ -35,6 +35,8 @@
 #endif
 #include "lwip/lwip_napt.h"
 
+#include "build_info.h"
+
 #include "mbedtls/sha256.h"
 #include "esp_random.h"
 
@@ -1882,9 +1884,11 @@ static int show(int argc, char **argv)
             running ? (unsigned long)running->address : 0,
             running ? (unsigned long)running->size / 1024 : 0);
         printf("Firmware version: %s\n", app_desc ? app_desc->version : "unknown");
-        printf("Built: %s %s\n",
-            app_desc ? app_desc->date : "unknown",
-            app_desc ? app_desc->time : "");
+        {
+            char build_date[16];
+            format_build_date(app_desc ? app_desc->date : NULL, build_date, sizeof(build_date));
+            printf("Built: %s %s\n", build_date, app_desc ? app_desc->time : "");
+        }
         printf("IDF version: %s\n", app_desc ? app_desc->idf_ver : "unknown");
         printf("Next OTA partition: %s (0x%lx, %luK)\n",
             next ? next->label : "none",

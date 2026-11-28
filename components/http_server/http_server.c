@@ -38,6 +38,7 @@
 
 #include "pages.h"
 #include "theme_css.h"
+#include "build_info.h"
 #include "i18n_js.h"
 #include "favicon_png.h"
 #include "router_globals.h"
@@ -1551,9 +1552,11 @@ static esp_err_t index_get_handler(httpd_req_t *req)
     {
         const esp_app_desc_t *app_desc = esp_app_get_description();
         char footer[512];
+        char build_date[16];
+        format_build_date(app_desc ? app_desc->date : NULL, build_date, sizeof(build_date));
         snprintf(footer, sizeof(footer), INDEX_CHUNK_TAIL,
                  app_desc ? app_desc->version : "unknown",
-                 app_desc ? app_desc->date : "",
+                 build_date,
                  app_desc ? app_desc->time : "");
         SEND_CHUNK(req, footer, HTTPD_RESP_USE_STRLEN);
     }
@@ -2314,6 +2317,8 @@ static esp_err_t config_get_handler(httpd_req_t *req)
         }
         const esp_partition_t *running = esp_ota_get_running_partition();
         const esp_app_desc_t *app_desc = esp_app_get_description();
+        char build_date[16];
+        format_build_date(app_desc ? app_desc->date : NULL, build_date, sizeof(build_date));
         snprintf(section, sizeof(section),
             "<table class='form-table'>"
             "<tr><td>Running</td><td>%s</td></tr>"
@@ -2324,7 +2329,7 @@ static esp_err_t config_get_handler(httpd_req_t *req)
             running ? running->label : "unknown",
             chip_model,
             app_desc ? app_desc->version : "unknown",
-            app_desc ? app_desc->date : "", app_desc ? app_desc->time : "");
+            build_date, app_desc ? app_desc->time : "");
         SEND_CHUNK(req, section, HTTPD_RESP_USE_STRLEN);
     }
 
