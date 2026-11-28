@@ -252,10 +252,46 @@ def extract():
                     strings.add(piece)
             # JS text never becomes DOM text on its own; only t('...') calls
             # need dictionary entries, so audit exactly those.
-            for match in re.finditer(r"\bt\(\s*'((?:\\.|[^'\\])*)'", run):
-                piece = c_unescape(match.group(1))
+            for match in re.finditer(r'''\bt\(\s*(?:'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)")''', run):
+                piece = c_unescape(match.group(1) or match.group(2))
                 if interesting(piece):
                     js_strings.add(norm(piece))
+
+    # Text assigned to a variable and substituted into %s later never appears
+    # inside an HTML literal, so the run scan above cannot see it. Catch the
+    # obvious cases (`*_text = "..."`, `*_msg`, `*_label`) and the ACL list
+    # descriptions, which are rendered as firewall card headings.
+    for path in (REPO / "components" / "acl" / "acl.c", BASE / "http_server.c"):
+        raw = path.read_text(encoding="utf-8")
+        for match in re.finditer(
+            r"\b\w*(?:text|msg|label)\w*\s*=\s*\"((?:\\.|[^\"\\])*)\"", raw
+        ):
+            piece = norm(c_unescape(match.group(1)))
+            if interesting(piece):
+                strings.add(piece)
+        # cond ? "Label A" : "Label B" (antenna status, VPN route-all, PCAP state)
+        for match in re.finditer(
+            r'\?\s*"((?:\\.|[^"\\])*)"\s*:\s*"((?:\\.|[^"\\])*)"', raw
+        ):
+            for group in match.groups():
+                piece = norm(c_unescape(group))
+                if interesting(piece) and (piece[:1].isupper() or " " in piece):
+                    strings.add(piece)
+        # strcpy(login_message, "...") and friends
+        for match in re.finditer(
+            r'strcpy\(\s*login_message\s*,\s*"((?:\\.|[^"\\])*)"', raw
+        ):
+            # The renderer strips the "ERROR: " prefix before displaying it.
+            piece = norm(re.sub(r"^ERROR:\s*", "", c_unescape(match.group(1))))
+            if interesting(piece):
+                strings.add(piece)
+        for match in re.finditer(
+            r"acl_desc\s*\[\s*MAX_ACL_LISTS\s*\]\s*=\s*\{(.*?)\}\s*;", raw, re.S
+        ):
+            for literal in LITERAL.finditer(match.group(1)):
+                piece = norm(c_unescape(literal.group(1)))
+                if interesting(piece):
+                    strings.add(piece)
 
     strings |= titles
     strings -= FRAGMENTS

@@ -44,10 +44,12 @@ static const char* acl_names[MAX_ACL_LISTS] = {
 
 /* ACL list description for display */
 static const char* acl_desc[MAX_ACL_LISTS] = {
-    "Internet -> ESP (to_esp)",
-    "ESP -> Internet (from_esp)",
-    "Clients -> ESP (to_ap)",
-    "ESP -> Clients (from_ap)"
+    /* Keep these identical to the ACL direction labels in the web UI
+     * (pages/page_firewall.h) so the Chinese dictionary matches both. */
+    "Internet to ESP (to_esp)",
+    "ESP to Internet (from_esp)",
+    "Clients to ESP (to_ap)",
+    "ESP to clients (from_ap)"
 };
 
 /* ACL rule tables - one array per direction */

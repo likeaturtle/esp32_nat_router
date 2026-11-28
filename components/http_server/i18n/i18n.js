@@ -24,7 +24,9 @@
     [/^Denied (\d+)$/, '拒绝 $1'],
     [/^No match (\d+)$/, '未命中 $1'],
     [/^Pool (.+)$/, '地址池 $1'],
+    [/^since unknown$/, '自设备启动'],
     [/^since (.+)$/, '自 $1'],
+    [/^Too many failed logins\. Try again in (\d+) s\.$/, '失败次数过多，请 $1 秒后再试。'],
     [/^Build (.+)$/, '构建 $1'],
     [/^\((\d+) captured, (\d+) dropped\)$/, '（已捕获 $1，已丢弃 $2）'],
     [/^Auto-refreshes every few seconds\. Found (\d+) networks?\.$/, '每几秒自动刷新。找到 $1 个网络。'],
@@ -186,7 +188,18 @@
   }
 
   /* 顶栏注入 中/EN 切换按钮，各页面模板不需要改动。 */
+  /* The brand link is skipped by the DOM walker (it must keep its product
+   * name), but its aria-label is an interface string and should follow the
+   * selected language. */
+  function translateBrandLabel() {
+    var brand = document.querySelector('.brand');
+    if (!brand) return;
+    var label = lookup(brand.getAttribute('aria-label') || '');
+    if (label) brand.setAttribute('aria-label', label);
+  }
+
   function addToggle() {
+    translateBrandLabel();
     var actions = document.querySelector('.topbar-actions');
     if (!actions || actions.querySelector('.lang-toggle')) return;
     var button = document.createElement('button');
