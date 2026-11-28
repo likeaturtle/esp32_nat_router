@@ -24,10 +24,10 @@
     "<div class='card'>" \
     "<div class='card-head'><h2>Import config</h2><span class='meta'>.conf</span></div>" \
     "<div class='card-body'>" \
-    "<p class='hint' style='margin-bottom:10px;'>Paste a WireGuard .conf. The fields are filled and the device reboots.</p>" \
+    "<p class='hint import-hint'>Paste a WireGuard .conf. The fields are filled and the device reboots.</p>" \
     "<textarea id='wgconf' rows='9' placeholder='[Interface]&#10;PrivateKey = ...&#10;Address = 10.2.0.2/32&#10;DNS = 10.2.0.1&#10;&#10;[Peer]&#10;PublicKey = ...&#10;Endpoint = host:51820&#10;AllowedIPs = 0.0.0.0/0'></textarea>" \
-    "<button type='button' class='ok-button' style='width:100%;margin-top:10px;' onclick='importWg()'>Import &amp; reboot</button>" \
-    "<div id='wgmsg' class='hint' style='margin-top:6px;'></div>" \
+    "<button type='button' class='ok-button btn-block' onclick='importWg()'>Import &amp; reboot</button>" \
+    "<div id='wgmsg' class='hint msg-line'></div>" \
     "</div>" \
     "<script>" \
     "function importWg(){" \

@@ -1195,6 +1195,30 @@ char* html_escape(const char* src) {
     return res;
 }
 
+/* Cache validators for the two big static assets. The scan page auto-refreshes
+ * every few seconds, and without an ETag the browser re-downloads ~24 KB of CSS
+ * and i18n JS from the ESP32 on every reload. */
+static uint32_t fnv1a32(const char *data, size_t len) {
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < len; i++) {
+        h ^= (uint8_t)data[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+
+static bool request_has_etag(httpd_req_t *req, const char *tag) {
+    char hdr[40];
+    if (httpd_req_get_hdr_value_str(req, "If-None-Match", hdr, sizeof(hdr)) != ESP_OK) {
+        return false;
+    }
+    return strcmp(hdr, tag) == 0;
+}
+
+static void make_etag(char *out, size_t out_len, uint32_t hash) {
+    snprintf(out, out_len, "\"%08lx\"", (unsigned long)hash);
+}
+
 static esp_err_t favicon_get_handler(httpd_req_t *req) {
     httpd_resp_set_type(req, "image/png");
     httpd_resp_send(req, (const char*)favicon_png, favicon_png_len);
@@ -1211,8 +1235,18 @@ static const httpd_uri_t favicon_uri = {
 /* Shared stylesheet. Kept out of the chunked page templates so every page
  * renders from one file and the pages stay small. */
 static esp_err_t theme_css_get_handler(httpd_req_t *req) {
+    static char etag[16];
+    if (etag[0] == '\0') {
+        make_etag(etag, sizeof(etag), fnv1a32(theme_css, theme_css_len));
+    }
     httpd_resp_set_type(req, "text/css; charset=utf-8");
     httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    httpd_resp_set_hdr(req, "ETag", etag);
+    if (request_has_etag(req, etag)) {
+        httpd_resp_set_status(req, "304 Not Modified");
+        httpd_resp_send(req, NULL, 0);
+        return ESP_OK;
+    }
     httpd_resp_send(req, theme_css, theme_css_len);
     return ESP_OK;
 }
@@ -1226,8 +1260,18 @@ static const httpd_uri_t theme_css_uri = {
 
 /* English-keyed translation dictionary + DOM walker (see i18n/). */
 static esp_err_t i18n_js_get_handler(httpd_req_t *req) {
+    static char etag[16];
+    if (etag[0] == '\0') {
+        make_etag(etag, sizeof(etag), fnv1a32(i18n_js, i18n_js_len));
+    }
     httpd_resp_set_type(req, "application/javascript; charset=utf-8");
     httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    httpd_resp_set_hdr(req, "ETag", etag);
+    if (request_has_etag(req, etag)) {
+        httpd_resp_set_status(req, "304 Not Modified");
+        httpd_resp_send(req, NULL, 0);
+        return ESP_OK;
+    }
     httpd_resp_send(req, i18n_js, i18n_js_len);
     return ESP_OK;
 }
@@ -2598,15 +2642,22 @@ static esp_err_t mappings_get_handler(httpd_req_t *req)
 
     /* Chunk 2: Error modal (if any) */
     if (error_msg[0] != '\0') {
-        snprintf(row, sizeof(row),
-            "<div class='modal-overlay show' id='errorModal'>"
-            "<div class='modal-box'>"
-            "<h3>Error</h3>"
-            "<p>%s</p>"
-            "<button onclick=\"document.getElementById('errorModal').classList.remove('show'); history.replaceState(null, '', '/mappings');\">OK</button>"
-            "</div>"
-            "</div>",
-            error_msg);
+        SEND_CHUNK(req,
+            "<div class='modal-overlay show' id='errorModal' role='dialog' aria-modal='true'"
+            " aria-labelledby='errorModalTitle' aria-describedby='errorModalMsg'>"
+            "<div class='modal-box'><h3 id='errorModalTitle'>Error</h3>"
+            "<p id='errorModalMsg'>", HTTPD_RESP_USE_STRLEN);
+        SEND_CHUNK(req, error_msg, HTTPD_RESP_USE_STRLEN);
+        SEND_CHUNK(req,
+            "</p>"
+            "<button id='errorModalOk' onclick=\"document.getElementById('errorModal').classList.remove('show'); history.replaceState(null, '', '/mappings');\">OK</button>"
+            "</div></div>"
+            "<script>"
+            "document.addEventListener('keydown',function(e){"
+            "if(e.key==='Escape'){var m=document.getElementById('errorModal');"
+            "if(m){m.classList.remove('show');history.replaceState(null,'','/mappings');}}});"
+            "var ok=document.getElementById('errorModalOk');if(ok)ok.focus();"
+            "</script>", HTTPD_RESP_USE_STRLEN);
         SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
     }
 
@@ -2737,8 +2788,13 @@ static esp_err_t mappings_get_handler(httpd_req_t *req)
         if (dhcp_reservations[i].valid) {
             has_reservations = true;
             char ip_col[64];
+            /* A blocked row shows a status word, not a value: keep it out of
+             * .mono, otherwise the i18n walker skips the cell and it stays
+             * English in Chinese mode. */
+            const char* ip_cell_class = "mono";
             if (dhcp_reservations[i].ip == 0) {
-                snprintf(ip_col, sizeof(ip_col), "<span class='bad-text' style='font-weight:600;'>Blocked</span>");
+                snprintf(ip_col, sizeof(ip_col), "<strong class='bad-text'>Blocked</strong>");
+                ip_cell_class = "";
             } else {
                 esp_ip4_addr_t addr;
                 addr.addr = dhcp_reservations[i].ip;
@@ -2748,14 +2804,14 @@ static esp_err_t mappings_get_handler(httpd_req_t *req)
             snprintf(row, sizeof(row),
                 "<tr>"
                 "<td class='mono'>%02X:%02X:%02X:%02X:%02X:%02X</td>"
-                "<td class='mono'>%s</td>"
+                "<td class='%s'>%s</td>"
                 "<td>%s</td>"
                 "<td><a href='/mappings?del_dhcp_mac=%02X:%02X:%02X:%02X:%02X:%02X' class='red-button'>Delete</a></td>"
                 "</tr>",
                 dhcp_reservations[i].mac[0], dhcp_reservations[i].mac[1],
                 dhcp_reservations[i].mac[2], dhcp_reservations[i].mac[3],
                 dhcp_reservations[i].mac[4], dhcp_reservations[i].mac[5],
-                ip_col,
+                ip_cell_class, ip_col,
                 dhcp_reservations[i].name[0] ? dhcp_reservations[i].name : "-",
                 dhcp_reservations[i].mac[0], dhcp_reservations[i].mac[1],
                 dhcp_reservations[i].mac[2], dhcp_reservations[i].mac[3],
@@ -3031,15 +3087,22 @@ static esp_err_t firewall_get_handler(httpd_req_t *req)
 
     /* Chunk 2: Error modal (if any) */
     if (error_msg[0] != '\0') {
-        snprintf(row, sizeof(row),
-            "<div class='modal-overlay show' id='errorModal'>"
-            "<div class='modal-box'>"
-            "<h3>Error</h3>"
-            "<p>%s</p>"
-            "<button onclick=\"document.getElementById('errorModal').classList.remove('show'); history.replaceState(null, '', '/firewall');\">OK</button>"
-            "</div>"
-            "</div>",
-            error_msg);
+        SEND_CHUNK(req,
+            "<div class='modal-overlay show' id='errorModal' role='dialog' aria-modal='true'"
+            " aria-labelledby='errorModalTitle' aria-describedby='errorModalMsg'>"
+            "<div class='modal-box'><h3 id='errorModalTitle'>Error</h3>"
+            "<p id='errorModalMsg'>", HTTPD_RESP_USE_STRLEN);
+        SEND_CHUNK(req, error_msg, HTTPD_RESP_USE_STRLEN);
+        SEND_CHUNK(req,
+            "</p>"
+            "<button id='errorModalOk' onclick=\"document.getElementById('errorModal').classList.remove('show'); history.replaceState(null, '', '/firewall');\">OK</button>"
+            "</div></div>"
+            "<script>"
+            "document.addEventListener('keydown',function(e){"
+            "if(e.key==='Escape'){var m=document.getElementById('errorModal');"
+            "if(m){m.classList.remove('show');history.replaceState(null,'','/firewall');}}});"
+            "var ok=document.getElementById('errorModalOk');if(ok)ok.focus();"
+            "</script>", HTTPD_RESP_USE_STRLEN);
         SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
     }
 
@@ -3072,19 +3135,28 @@ static esp_err_t firewall_get_handler(httpd_req_t *req)
         memcpy(&stats_copy, stats, sizeof(stats_copy));
         acl_unlock();
 
-        /* Section header with stats (no lock held) */
+        /* Section header with stats (no lock held). Only offer Clear when the
+         * list actually has rules. */
+        int list_rule_count = 0;
+        for (int r = 0; r < MAX_ACL_ENTRIES; r++) {
+            if (rules_copy[r].valid) list_rule_count++;
+        }
+        char clear_btn[96] = "";
+        if (list_rule_count > 0) {
+            snprintf(clear_btn, sizeof(clear_btn),
+                     "<a href='/firewall?clear_acl=%d' class='orange-button'>Clear</a>", list_no);
+        }
         snprintf(row, sizeof(row),
             "<div class='card'>"
-            "<div class='card-head'><h2>%s</h2>"
-            "<a href='/firewall?clear_acl=%d' class='orange-button'>Clear</a></div>"
-            "<div class='card-body' style='padding:10px 16px 0;'>"
+            "<div class='card-head'><h2>%s</h2>%s</div>"
+            "<div class='card-body fw-stats'>"
             "<div class='stats'>"
             "<span class='allowed'>Allowed %lu</span>"
             "<span class='denied'>Denied %lu</span>"
             "<span>No match %lu</span>"
             "</div></div>",
             list_desc,
-            list_no,
+            clear_btn,
             (unsigned long)stats_copy.packets_allowed,
             (unsigned long)stats_copy.packets_denied,
             (unsigned long)stats_copy.packets_nomatch);
@@ -3092,7 +3164,7 @@ static esp_err_t firewall_get_handler(httpd_req_t *req)
 
         /* Rules table header */
         SEND_CHUNK(req,
-            "<div class='table-scroll'><table class='data-table'>"
+            "<div class='table-scroll' tabindex='0'><table class='data-table'>"
             "<thead><tr>"
             "<th class='col-idx'>#</th><th>Proto</th><th>Source</th><th class='col-sport'>Sport</th>"
             "<th>Dest</th><th class='col-dport'>Dport</th><th>Action</th><th class='col-hits'>Hits</th><th></th>"
@@ -3247,6 +3319,20 @@ static esp_err_t scan_get_handler(httpd_req_t *req)
     wifi_ap_record_t *ap_list = NULL;
     bool scan_in_progress = false;
     int refresh_time = 15;  /* Default refresh interval */
+    bool paused = false;    /* ?paused=1 stops the auto-refresh */
+
+    /* Optional ?paused=1 freezes the auto-refresh (WCAG 2.2.2). */
+    {
+        size_t qlen = httpd_req_get_url_query_len(req);
+        char qbuf[32];
+        char qval[8];
+        if (qlen > 0 && qlen < sizeof(qbuf) &&
+            httpd_req_get_url_query_str(req, qbuf, sizeof(qbuf)) == ESP_OK &&
+            httpd_query_key_value(qbuf, "paused", qval, sizeof(qval)) == ESP_OK &&
+            strcmp(qval, "1") == 0) {
+            paused = true;
+        }
+    }
 
     /* Suppress STA reconnect attempts while on the scan page */
     if (!ap_connect) {
@@ -3335,10 +3421,18 @@ static esp_err_t scan_get_handler(httpd_req_t *req)
             if (safe_ssid == NULL) {
                 safe_ssid = strdup("(unknown)");
             }
+            /* Hidden APs come back with an empty SSID: show a translatable
+             * marker instead of a blank cell. */
+            if (ap_list[i].ssid[0] == '\0') {
+                free(safe_ssid);
+                safe_ssid = strdup("<span class='hint'>Hidden network</span>");
+                if (safe_ssid == NULL) safe_ssid = strdup("(unknown)");
+            }
 
-            /* Build connect button if allowed */
+            /* Build connect button if allowed. Hidden APs have no SSID to
+             * join, so they get no Connect link. */
             char connect_cell[256] = "";
-            if (can_connect) {
+            if (can_connect && ap_list[i].ssid[0] != '\0') {
                 char encoded_ssid[128];
                 url_encode((const char *)ap_list[i].ssid, encoded_ssid, sizeof(encoded_ssid));
                 snprintf(connect_cell, sizeof(connect_cell),
@@ -3377,9 +3471,9 @@ static esp_err_t scan_get_handler(httpd_req_t *req)
             html_offset += snprintf(scan_html + html_offset, sizeof(scan_html) - html_offset,
                 "<tr>"
                 "<td class='name'>%s</td>"
-                "<td style='white-space:nowrap;'>%s <span class='muted-text mono' style='font-size:10px;'>%d dBm</span></td>"
+                "<td class='nowrap'>%s <span class='muted-text mono dbm'>%d dBm</span></td>"
                 "<td class='mono'>%s</td>"
-                "<td>%s</td>"
+                "<td><span>%s</span></td>"
                 "%s"
                 "</tr>",
                 safe_ssid,
@@ -3397,9 +3491,24 @@ static esp_err_t scan_get_handler(httpd_req_t *req)
         free(ap_list);
     }
 
+    /* Auto-refresh script + the pause/resume control next to the footer links */
+    char refresh_script[128] = "";
+    char refresh_toggle[192];
+    if (paused) {
+        snprintf(refresh_toggle, sizeof(refresh_toggle),
+                 "<a class='btn-home' href='/scan'>Resume auto-refresh</a>");
+    } else {
+        snprintf(refresh_toggle, sizeof(refresh_toggle),
+                 "<a class='btn-home' href='/scan?paused=1'>Pause auto-refresh</a>");
+        snprintf(refresh_script, sizeof(refresh_script),
+                 "<script>setTimeout(function(){location.href='/scan';},%d000);</script>",
+                 refresh_time);
+    }
+
     /* Build the page */
     const char* scan_page_template = SCAN_PAGE;
-    int page_len = strlen(scan_page_template) + strlen(header_extra) + strlen(scan_html) + 128;
+    int page_len = strlen(scan_page_template) + strlen(header_extra) + strlen(scan_html) +
+                   strlen(refresh_script) + strlen(refresh_toggle) + 128;
     char* scan_page = malloc(page_len);
 
     if (scan_page == NULL) {
@@ -3408,7 +3517,8 @@ static esp_err_t scan_get_handler(httpd_req_t *req)
         return ESP_ERR_NO_MEM;
     }
 
-    snprintf(scan_page, page_len, scan_page_template, refresh_time, ap_count, header_extra, scan_html);
+    snprintf(scan_page, page_len, scan_page_template, refresh_script, ap_count,
+             header_extra, scan_html, refresh_toggle);
 
     httpd_resp_send(req, scan_page, strlen(scan_page));
     free(scan_page);
@@ -3719,32 +3829,32 @@ static esp_err_t vpn_get_handler(httpd_req_t *req)
     SEND_CHUNK(req, VPN_CHUNK_FORM_OPEN, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Enabled</td><td><select name='vpn_enabled'>"
+        "<tr><td>Enabled</td><td><select name='vpn_enabled' aria-label='Enabled'>"
         "<option value='1' %s>On</option><option value='0' %s>Off</option>"
         "</select></td></tr>",
         vpn_enabled ? "selected" : "", vpn_enabled ? "" : "selected");
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Private Key</td><td><input type='password' name='vpn_privkey' placeholder='%s'/></td></tr>",
+        "<tr><td>Private Key</td><td><input type='password' name='vpn_privkey' placeholder='%s' aria-label='Private Key'/></td></tr>",
         (vpn_private_key && vpn_private_key[0]) ? "unchanged" : "Base64 private key");
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Public Key</td><td><input type='text' name='vpn_pubkey' value='%s' placeholder='Peer base64 public key'/></td></tr>",
+        "<tr><td>Public Key</td><td><input type='text' name='vpn_pubkey' value='%s' placeholder='Peer base64 public key' aria-label='Public Key'/></td></tr>",
         vpn_public_key ? vpn_public_key : "");
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Preshared Key</td><td><input type='password' name='vpn_psk' placeholder='%s'/></td></tr>",
+        "<tr><td>Preshared Key</td><td><input type='password' name='vpn_psk' placeholder='%s' aria-label='Preshared Key'/></td></tr>",
         (vpn_preshared_key && vpn_preshared_key[0]) ? "unchanged" : "Optional");
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Endpoint</td><td><input type='text' name='vpn_endpoint' value='%s' placeholder='Host or IP'/></td></tr>"
-        "<tr><td>Port</td><td><input type='number' name='vpn_port' value='%d' min='1' max='65535'/></td></tr>"
-        "<tr><td>Tunnel IP</td><td><input type='text' name='vpn_ip' value='%s' placeholder='e.g. 10.0.0.2'/></td></tr>"
-        "<tr><td>Netmask</td><td><input type='text' name='vpn_mask' value='%s' placeholder='255.255.255.0'/></td></tr>",
+        "<tr><td>Endpoint</td><td><input type='text' name='vpn_endpoint' value='%s' placeholder='Host or IP' aria-label='Endpoint'/></td></tr>"
+        "<tr><td>Port</td><td><input type='number' name='vpn_port' value='%d' min='1' max='65535' aria-label='Port'/></td></tr>"
+        "<tr><td>Tunnel IP</td><td><input type='text' name='vpn_ip' value='%s' placeholder='e.g. 10.0.0.2' aria-label='Tunnel IP'/></td></tr>"
+        "<tr><td>Netmask</td><td><input type='text' name='vpn_mask' value='%s' placeholder='255.255.255.0' aria-label='Netmask'/></td></tr>",
         vpn_endpoint ? vpn_endpoint : "",
         (int)vpn_port,
         vpn_address ? vpn_address : "",
@@ -3752,30 +3862,30 @@ static esp_err_t vpn_get_handler(httpd_req_t *req)
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>DNS</td><td><input type='text' name='vpn_dns' value='%s' placeholder='Optional, e.g. 10.2.0.1'/></td></tr>",
+        "<tr><td>DNS</td><td><input type='text' name='vpn_dns' value='%s' placeholder='Optional, e.g. 10.2.0.1' aria-label='DNS'/></td></tr>",
         vpn_dns ? vpn_dns : "");
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Keepalive (sec)</td><td><input type='number' name='vpn_ka' value='%d' min='0' max='65535'/></td></tr>",
+        "<tr><td>Keepalive (sec)</td><td><input type='number' name='vpn_ka' value='%d' min='0' max='65535' aria-label='Keepalive (sec)'/></td></tr>",
         (int)vpn_keepalive);
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>MTU</td><td><input type='number' name='vpn_mtu' value='%d' min='%d' max='%d'/>"
+        "<tr><td>MTU</td><td><input type='number' name='vpn_mtu' value='%d' min='%d' max='%d' aria-label='MTU'/>"
         "<p class='hint-block'>Lower (e.g. 1280-1320) if the tunnel is up but traffic stalls (CGNAT, PPPoE, LTE).</p></td></tr>",
         (int)vpn_mtu, VPN_MTU_MIN, VPN_MTU_MAX);
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Kill Switch</td><td><select name='vpn_ks'>"
+        "<tr><td>Kill Switch</td><td><select name='vpn_ks' aria-label='Kill Switch'>"
         "<option value='1' %s>On</option><option value='0' %s>Off</option>"
         "</select></td></tr>",
         vpn_killswitch ? "selected" : "", vpn_killswitch ? "" : "selected");
     SEND_CHUNK(req, row, HTTPD_RESP_USE_STRLEN);
 
     snprintf(row, VPN_BUF_SIZE,
-        "<tr><td>Route All</td><td><select name='vpn_rall'>"
+        "<tr><td>Route All</td><td><select name='vpn_rall' aria-label='Route All'>"
         "<option value='1' %s>Yes (all traffic)</option><option value='0' %s>No (split tunnel)</option>"
         "</select></td></tr>",
         vpn_route_all ? "selected" : "", vpn_route_all ? "" : "selected");

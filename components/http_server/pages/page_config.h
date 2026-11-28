@@ -30,7 +30,7 @@
 /* ETH_UPLINK builds add an extra %d for ap_channel */
 #if CONFIG_ETH_UPLINK
 #define CONFIG_CHUNK_AP_CHANNEL_ROW \
-    "<tr><td>Channel</td><td><input type='number' name='ap_channel' min='0' max='13' value='%d'/> <span class='hint'>(0 = auto)</span></td></tr>"
+    "<tr><td>Channel</td><td><input type='number' name='ap_channel' min='0' max='13' value='%d' aria-label='Channel'/> <span class='hint'>(0 = auto)</span></td></tr>"
 #else
 #define CONFIG_CHUNK_AP_CHANNEL_ROW ""
 #endif
@@ -40,17 +40,17 @@
     "<div class='card-head'><h2>Access point</h2><span class='meta'>AP</span></div>" \
     "<form action='' method='GET'>" \
     "<table class='form-table'>" \
-    "<tr><td>SSID</td><td><input type='text' name='ap_ssid' value='%s' placeholder='Network name'/></td></tr>" \
-    "<tr><td>Password</td><td><input type='password' id='ap_pw' name='ap_password' placeholder='unchanged' oninput=\"document.getElementById('ap_op').checked=false;\"/></td></tr>" \
-    "<tr><td>AP IP address</td><td><input type='text' name='ap_ip_addr' value='%s' placeholder='192.168.4.1'/></td></tr>" \
-    "<tr><td>Hostname</td><td><input type='text' name='ap_hostname' value='%s' placeholder='esp32-nat-router' maxlength='32' pattern='[A-Za-z0-9-]*'/></td></tr>" \
-    "<tr><td>DNS server</td><td><input type='text' name='ap_dns' value='%s' placeholder='empty = use upstream DNS'/></td></tr>" \
-    "<tr><td>MAC address</td><td><input type='text' name='ap_mac' value='%s' placeholder='AA:BB:CC:DD:EE:FF'/></td></tr>" \
+    "<tr><td>SSID</td><td><input type='text' name='ap_ssid' value='%s' placeholder='Network name' aria-label='SSID'/></td></tr>" \
+    "<tr><td>Password</td><td><input type='password' id='ap_pw' name='ap_password' placeholder='unchanged' oninput=\"document.getElementById('ap_op').checked=false;\" aria-label='Password'/></td></tr>" \
+    "<tr><td>AP IP address</td><td><input type='text' name='ap_ip_addr' value='%s' placeholder='192.168.4.1' aria-label='AP IP address'/></td></tr>" \
+    "<tr><td>Hostname</td><td><input type='text' name='ap_hostname' value='%s' placeholder='esp32-nat-router' maxlength='32' pattern='[A-Za-z0-9-]*' aria-label='Hostname'/></td></tr>" \
+    "<tr><td>DNS server</td><td><input type='text' name='ap_dns' value='%s' placeholder='empty = use upstream DNS' aria-label='DNS server'/></td></tr>" \
+    "<tr><td>MAC address</td><td><input type='text' name='ap_mac' value='%s' placeholder='AA:BB:CC:DD:EE:FF' aria-label='MAC address'/></td></tr>" \
     CONFIG_CHUNK_AP_CHANNEL_ROW \
-    "<tr><td>Security</td><td><select name='ap_auth'><option value='0' %s>WPA2 / WPA3</option><option value='1' %s>WPA2 only</option><option value='2' %s>WPA3 only</option></select></td></tr>" \
-    "<tr><td>NAT</td><td><label><input type='checkbox' name='ap_nat' value='1' %s> <span class='hint'>Enabled (uncheck for routed mode)</span></label></td></tr>" \
-    "<tr><td>Enabled</td><td><label><input type='checkbox' name='ap_enabled' value='1' %s> <span class='hint'>AP interface active</span></label></td></tr>" \
-    "<tr><td>Options</td><td><label><input type='checkbox' id='ap_op' name='ap_open' value='1' %s onchange=\"if(this.checked)document.getElementById('ap_pw').value='';\"> <span class='hint'>Open (no password)</span></label><label><input type='checkbox' name='ap_hidden' value='1' %s> <span class='hint'>Hidden SSID</span></label></td></tr>" \
+    "<tr><td>Security</td><td><select name='ap_auth' aria-label='Security'><option value='0' %s>WPA2 / WPA3</option><option value='1' %s>WPA2 only</option><option value='2' %s>WPA3 only</option></select></td></tr>" \
+    "<tr class='cb-row'><td>NAT</td><td><label><input type='checkbox' name='ap_nat' value='1' %s> <span class='hint'>Enabled (uncheck for routed mode)</span></label></td></tr>" \
+    "<tr class='cb-row'><td>Enabled</td><td><label><input type='checkbox' name='ap_enabled' value='1' %s> <span class='hint'>AP interface active</span></label></td></tr>" \
+    "<tr class='cb-row'><td>Options</td><td><label><input type='checkbox' id='ap_op' name='ap_open' value='1' %s onchange=\"if(this.checked)document.getElementById('ap_pw').value='';\"> <span class='hint'>Open (no password)</span></label><label><input type='checkbox' name='ap_hidden' value='1' %s> <span class='hint'>Hidden SSID</span></label></td></tr>" \
     "<tr><td colspan='2'><input type='submit' value='Save &amp; reboot' class='ok-button'/></td></tr>" \
     "</table>" \
     "</form>" \
@@ -61,7 +61,7 @@
 /* Uses %s x3 for: auto_selected, 2.4_selected, 5_selected */
 #if WIFI_HAS_5GHZ
 #define CONFIG_CHUNK_STA_BAND_ROW \
-    "<tr><td>Band</td><td><select name='sta_band'>" \
+    "<tr><td>Band</td><td><select name='sta_band' aria-label='Band'>" \
     "<option value='0' %s>Auto (strongest signal)</option>" \
     "<option value='1' %s>2.4 GHz only</option>" \
     "<option value='2' %s>5 GHz only</option>" \
@@ -79,30 +79,30 @@
     "<div class='card-head'><h2>Station settings</h2><span class='meta'>uplink</span></div>" \
     "<form action='' method='GET'>" \
     "<table class='form-table'>" \
-    "<tr><td>SSID</td><td><input type='text' name='ssid' value='%s' placeholder='Uplink network'/></td></tr>" \
-    "<tr><td>Password</td><td><input type='password' id='sta_pw' name='password' placeholder='unchanged' oninput=\"document.getElementById('sta_op').checked=false;\"/></td></tr>" \
+    "<tr><td>SSID</td><td><input type='text' name='ssid' value='%s' placeholder='Uplink network' aria-label='SSID'/></td></tr>" \
+    "<tr><td>Password</td><td><input type='password' id='sta_pw' name='password' placeholder='unchanged' oninput=\"document.getElementById('sta_op').checked=false;\" aria-label='Password'/></td></tr>" \
     "<tr><td colspan='2'><label><input type='checkbox' id='sta_op' name='sta_open' value='1' %s onchange=\"if(this.checked)document.getElementById('sta_pw').value='';\"> <span class='hint'>Open network (no password)</span></label></td></tr>" \
     CONFIG_CHUNK_STA_BAND_ROW \
     "<tr><td colspan='2' class='group-label'>WPA2 Enterprise (optional)</td></tr>" \
-    "<tr><td>Username</td><td><input type='text' name='ent_username' value='%s' placeholder='Enterprise username'/></td></tr>" \
-    "<tr><td>Identity</td><td><input type='text' name='ent_identity' value='%s' placeholder='Optional (defaults to username)'/></td></tr>" \
-    "<tr><td>EAP method</td><td><select name='eap_method'>" \
+    "<tr><td>Username</td><td><input type='text' name='ent_username' value='%s' placeholder='Enterprise username' aria-label='Username'/></td></tr>" \
+    "<tr><td>Identity</td><td><input type='text' name='ent_identity' value='%s' placeholder='Optional (defaults to username)' aria-label='Identity'/></td></tr>" \
+    "<tr><td>EAP method</td><td><select name='eap_method' aria-label='EAP method'>" \
     "<option value='0' %s>Auto</option>" \
     "<option value='1' %s>PEAP</option>" \
     "<option value='2' %s>TTLS</option>" \
     "<option value='3' %s>TLS</option>" \
     "</select></td></tr>" \
-    "<tr><td>TTLS phase 2</td><td><select name='ttls_phase2'>" \
+    "<tr><td>TTLS phase 2</td><td><select name='ttls_phase2' aria-label='TTLS phase 2'>" \
     "<option value='0' %s>MSCHAPv2</option>" \
     "<option value='1' %s>MSCHAP</option>" \
     "<option value='2' %s>PAP</option>" \
     "<option value='3' %s>CHAP</option>" \
     "</select></td></tr>" \
-    "<tr><td>Options</td><td>" \
+    "<tr class='cb-row'><td>Options</td><td>" \
     "<label><input type='checkbox' name='cert_bundle' value='1' %s> <span class='hint'>Use CA cert bundle</span></label>" \
     "<label><input type='checkbox' name='no_time_chk' value='1' %s> <span class='hint'>Skip cert time check</span></label>" \
     "</td></tr>" \
-    "<tr><td>MAC address</td><td><input type='text' name='sta_mac' value='%s' placeholder='AA:BB:CC:DD:EE:FF'/></td></tr>" \
+    "<tr><td>MAC address</td><td><input type='text' name='sta_mac' value='%s' placeholder='AA:BB:CC:DD:EE:FF' aria-label='MAC address'/></td></tr>" \
     "<tr><td colspan='2'><input type='submit' value='Save &amp; reboot' class='ok-button'/></td></tr>" \
     "</table>" \
     "</form>" \
@@ -115,9 +115,9 @@
     "<div class='card-head'><h2>Static IP</h2><span class='meta'>IPv4</span></div>" \
     "<form action='' method='GET'>" \
     "<table class='form-table'>" \
-    "<tr><td>Static IP</td><td><input type='text' name='staticip' value='%s' placeholder='192.168.1.100'/></td></tr>" \
-    "<tr><td>Subnet mask</td><td><input type='text' name='subnetmask' value='%s' placeholder='255.255.255.0'/></td></tr>" \
-    "<tr><td>Gateway</td><td><input type='text' name='gateway' value='%s' placeholder='192.168.1.1'/></td></tr>" \
+    "<tr><td>Static IP</td><td><input type='text' name='staticip' value='%s' placeholder='192.168.1.100' aria-label='Static IP'/></td></tr>" \
+    "<tr><td>Subnet mask</td><td><input type='text' name='subnetmask' value='%s' placeholder='255.255.255.0' aria-label='Subnet mask'/></td></tr>" \
+    "<tr><td>Gateway</td><td><input type='text' name='gateway' value='%s' placeholder='192.168.1.1' aria-label='Gateway'/></td></tr>" \
     "<tr><td colspan='2'><input type='submit' value='Save &amp; reboot' class='ok-button'/>" \
     "<p class='hint-block'>Leave empty for DHCP. Saving reboots the router.</p></td></tr>" \
     "</table>" \
@@ -132,19 +132,19 @@
     "<form action='' method='GET'>" \
     "<input type='hidden' name='rc_save' value='1'/>" \
     "<table class='form-table'>" \
-    "<tr><td>Service</td><td>" \
+    "<tr class='cb-row'><td>Service</td><td>" \
     "<label><input type='radio' name='rc_enabled' value='1' %s> <span class='hint'>Enabled</span></label>" \
     "<label><input type='radio' name='rc_enabled' value='0' %s> <span class='hint'>Disabled</span></label>" \
     "</td></tr>" \
     "<tr><td>Status</td><td><strong class='%s'>%s</strong>%s</td></tr>" \
-    "<tr><td>Port</td><td><input type='number' name='rc_port' value='%d' min='1' max='65535'/></td></tr>" \
-    "<tr><td>Bind interfaces</td><td>" \
+    "<tr><td>Port</td><td><input type='number' name='rc_port' value='%d' min='1' max='65535' aria-label='Port'/></td></tr>" \
+    "<tr class='cb-row'><td>Bind interfaces</td><td>" \
     "<label><input type='checkbox' name='rc_bind_ap' value='1' %s> <span class='hint'>AP</span></label>" \
     "<label><input type='checkbox' name='rc_bind_sta' value='1' %s> <span class='hint'>STA</span></label>" \
     "<label><input type='checkbox' name='rc_bind_vpn' value='1' %s> <span class='hint'>VPN</span></label>" \
     "</td></tr>" \
-    "<tr><td>Idle timeout</td><td><input type='number' name='rc_timeout' value='%lu' min='0' max='86400'/> <span class='hint'>seconds (0 = no timeout)</span></td></tr>" \
-    "<tr><td>SSH host key</td><td><code class='mono' style='word-break: break-all;'>%s</code></td></tr>" \
+    "<tr><td>Idle timeout</td><td><input type='number' name='rc_timeout' value='%lu' min='0' max='86400' aria-label='Idle timeout'/> <span class='hint'>seconds (0 = no timeout)</span></td></tr>" \
+    "<tr><td>SSH host key</td><td><code class='mono fingerprint'>%s</code></td></tr>" \
     "<tr><td colspan='2'><input type='submit' value='Save' class='ok-button'/></td></tr>" \
     "</table>" \
     "</form>" \
@@ -157,14 +157,14 @@
     "<form action='' method='GET'>" \
     "<input type='hidden' name='pcap_save' value='1'/>" \
     "<table class='form-table'>" \
-    "<tr><td>Mode</td><td><select name='pcap_mode'>" \
+    "<tr><td>Mode</td><td><select name='pcap_mode' aria-label='Mode'>" \
     "<option value='off' %s>Off</option>" \
     "<option value='acl' %s>ACL monitor</option>" \
     "<option value='promisc' %s>Promiscuous</option>" \
     "</select></td></tr>" \
     "<tr><td>Client</td><td><strong class='%s'>%s</strong></td></tr>" \
     "<tr><td>Stats</td><td><span class='mono'>%lu</span> captured <span class='muted-text'>/</span> <span class='mono'>%lu</span> dropped</td></tr>" \
-    "<tr><td>Snaplen</td><td><input type='text' name='pcap_snaplen' value='%d' placeholder='64-1600'/> <span class='hint'>bytes</span></td></tr>" \
+    "<tr><td>Snaplen</td><td><input type='text' name='pcap_snaplen' value='%d' placeholder='64-1600' aria-label='Snaplen'/> <span class='hint'>bytes</span></td></tr>" \
     "<tr><td colspan='2'><input type='submit' value='Save' class='ok-button'/>" \
     "<p class='hint-block'>Connect using <code>nc %s 19000 | wireshark -k -i -</code></p></td></tr>" \
     "</table>" \
@@ -179,9 +179,9 @@
     "<form action='' method='GET'>" \
     "<input type='hidden' name='ant_save' value='1'/>" \
     "<table class='form-table'>" \
-    "<tr><td>Control GPIO</td><td><input type='number' name='ant_gpio' value='%d' min='-1' max='63'/> <span class='hint'>-1 = disabled</span></td></tr>" \
-    "<tr><td>Enable GPIO</td><td><input type='number' name='ant_en' value='%d' min='-1' max='63'/> <span class='hint'>optional, held low (-1 = none)</span></td></tr>" \
-    "<tr><td>Antenna</td><td><select name='ant_sel'>" \
+    "<tr><td>Control GPIO</td><td><input type='number' name='ant_gpio' value='%d' min='-1' max='63' aria-label='Control GPIO'/> <span class='hint'>-1 = disabled</span></td></tr>" \
+    "<tr><td>Enable GPIO</td><td><input type='number' name='ant_en' value='%d' min='-1' max='63' aria-label='Enable GPIO'/> <span class='hint'>optional, held low (-1 = none)</span></td></tr>" \
+    "<tr><td>Antenna</td><td><select name='ant_sel' aria-label='Antenna'>" \
     "<option value='0' %s>On-board</option>" \
     "<option value='1' %s>External</option>" \
     "</select></td></tr>" \
@@ -207,6 +207,8 @@
     "<input type='file' id='otaFile' accept='.bin' style='display:none;'/>" \
     "<span id='otaFileName'>Choose .bin file...</span>" \
     "</label>" \
+    "</td></tr>" \
+    "<tr><td colspan='2'>" \
     "<button type='button' onclick='uploadOTA()' class='ok-button'>Upload firmware</button>" \
     "<div id='otaProgress'>" \
     "<div id='otaBar' class='progress'><div id='otaBarFill' class='progress-fill'></div></div>" \
@@ -217,16 +219,20 @@
     "<h3>Config backup / restore</h3>" \
     "<table class='form-table'>" \
     "<tr><td>Export</td><td>" \
-    "<input type='password' id='expPass' placeholder='Passphrase (leave empty for plain)'/>" \
+    "<input type='password' id='expPass' aria-label='Export passphrase' placeholder='Passphrase (leave empty for plain)'/>" \
+    "</td></tr>" \
+    "<tr><td colspan='2'>" \
     "<button type='button' onclick='downloadConfig()' class='ok-button'>Write config</button>" \
     "<div id='exportStatus' class='hint'></div>" \
     "</td></tr>" \
     "<tr><td>Import</td><td>" \
-    "<input type='password' id='impPass' placeholder='Passphrase (if encrypted)'/>" \
+    "<input type='password' id='impPass' aria-label='Import passphrase' placeholder='Passphrase (if encrypted)'/>" \
     "<label class='file-btn'>" \
     "<input type='file' id='cfgFile' accept='.json' style='display:none;'/>" \
     "<span id='cfgFileName'>Choose file...</span>" \
     "</label>" \
+    "</td></tr>" \
+    "<tr><td colspan='2'>" \
     "<button type='button' onclick='uploadConfig()' class='ok-button'>Read config</button>" \
     "<div id='importStatus' class='hint'></div>" \
     "</td></tr>" \
@@ -335,7 +341,7 @@
     "<form action='' method='GET'>" \
     "<input type='hidden' name='web_bind_save' value='1'/>" \
     "<table class='form-table'>" \
-    "<tr><td>Interfaces</td><td>" \
+    "<tr class='cb-row'><td>Interfaces</td><td>" \
     "<label><input type='checkbox' name='web_bind_ap' value='1' %s> <span class='hint'>AP</span></label>"
 
 #define CONFIG_CHUNK_DANGER_COMMON_TAIL \
@@ -348,8 +354,7 @@
     "<p>Disables the web interface completely. Re-enable via console: <code>web_ui enable</code>.</p>" \
     "<form action='' method='GET'>" \
     "<table class='form-table'>" \
-    "<tr><td>Disable</td>" \
-    "<td><input type='submit' name='disable_interface' value='Disable web UI' class='red-button' onclick='return confirm(t(\"Are you sure? The web interface will be disabled and can only be re-enabled via the console.\"));'/></td></tr>" \
+    "<tr><td colspan='2'><input type='submit' name='disable_interface' value='Disable web UI' class='red-button' onclick='return confirm(t(\"Are you sure? The web interface will be disabled and can only be re-enabled via the console.\"));'/></td></tr>" \
     "</table>" \
     "</form>" \
     "</div>" \

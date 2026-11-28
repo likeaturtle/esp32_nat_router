@@ -26,7 +26,7 @@
     "</div>" \
     "<div class='card'>" \
     "<div class='card-head'><h2>Connected clients</h2></div>" \
-    "<div class='table-scroll'>" \
+    "<div class='table-scroll' tabindex='0'>" \
     "<table class='data-table'>" \
     "<thead><tr>" \
     "<th>MAC address</th><th>IP address</th><th>Device name</th><th class='traffic-col'>Traffic (TX / RX)</th><th>Action</th>" \
@@ -43,7 +43,7 @@
     "</div>" \
     "<div class='card'>" \
     "<div class='card-head'><h2>Connected clients</h2></div>" \
-    "<div class='table-scroll'>" \
+    "<div class='table-scroll' tabindex='0'>" \
     "<table class='data-table'>" \
     "<thead><tr>" \
     "<th>MAC address</th><th>IP address</th><th>Device name</th><th>Action</th>" \
@@ -61,9 +61,9 @@
 /* "Allow only known clients" switch, streamed after the pool info:
    MAPPINGS_CHUNK_KNOWN_PRE + ("checked" or "") + MAPPINGS_CHUNK_KNOWN_POST */
 #define MAPPINGS_CHUNK_KNOWN_PRE \
-    "<form action='/mappings' method='GET' style='margin:12px 0 2px;'>" \
+    "<form action='/mappings' method='GET' class='known-form'>" \
     "<input type='hidden' name='set_known' value='1'/>" \
-    "<label style='display:inline-flex;align-items:center;gap:8px;cursor:pointer;'><input type='checkbox' name='known_only' value='1' "
+    "<label class='known-label'><input type='checkbox' name='known_only' value='1' "
 
 #define MAPPINGS_CHUNK_KNOWN_POST " \
 onchange=\"if(!this.checked||confirm(t('Only clients with a fixed-IP reservation below will be able to connect. Make sure your own device is listed.')))this.form.submit();else this.checked=false;\"> \
@@ -73,7 +73,7 @@ onchange=\"if(!this.checked||confirm(t('Only clients with a fixed-IP reservation
 
 #define MAPPINGS_CHUNK_MID3B \
     "</div>" \
-    "<div class='table-scroll'>" \
+    "<div class='table-scroll' tabindex='0'>" \
     "<table class='data-table'>" \
     "<thead><tr>" \
     "<th>MAC address</th><th>IP address</th><th>Name</th><th>Action</th>" \
@@ -87,9 +87,9 @@ onchange=\"if(!this.checked||confirm(t('Only clients with a fixed-IP reservation
     "<div class='card-head'><h2>Add reservation</h2><span class='meta'>DHCP</span></div>" \
     "<form action='/mappings' method='GET'>" \
     "<table class='form-table'>" \
-    "<tr><td>MAC address</td><td><input type='text' name='dhcp_mac' id='dhcp_mac' placeholder='AA:BB:CC:DD:EE:FF'/></td></tr>" \
-    "<tr><td>IP address</td><td><input type='text' name='dhcp_ip' id='dhcp_ip' placeholder='192.168.4.100'/></td></tr>" \
-    "<tr><td>Name (optional)</td><td><input type='text' name='dhcp_name' id='dhcp_name' placeholder='My Device'/></td></tr>" \
+    "<tr><td>MAC address</td><td><input type='text' name='dhcp_mac' id='dhcp_mac' placeholder='AA:BB:CC:DD:EE:FF' aria-label='MAC address'/></td></tr>" \
+    "<tr><td>IP address</td><td><input type='text' name='dhcp_ip' id='dhcp_ip' placeholder='192.168.4.100' aria-label='IP address'/></td></tr>" \
+    "<tr><td>Name (optional)</td><td><input type='text' name='dhcp_name' id='dhcp_name' placeholder='My Device' aria-label='Name (optional)'/></td></tr>" \
     "<tr><td colspan='2'><input type='submit' name='dhcp_action' value='Add reservation' class='ok-button'/>" \
     "<input type='submit' name='dhcp_action' value='Block device' class='red-button' onclick=\"document.getElementById('dhcp_ip').value='0.0.0.0';\"/></td></tr>" \
     "</table>" \
@@ -99,8 +99,8 @@ onchange=\"if(!this.checked||confirm(t('Only clients with a fixed-IP reservation
 #define MAPPINGS_CHUNK_PORTFWD_HEAD \
     "<div class='card'>" \
     "<div class='card-head'><h2>Port forwarding</h2><span class='meta'>NAT</span></div>" \
-    "<div class='table-scroll'>" \
-    "<table class='data-table'>" \
+    "<div class='table-scroll' tabindex='0'>" \
+    "<table class='data-table port-fwd'>" \
     "<thead><tr>" \
     "<th>Interface</th><th>Protocol</th><th>Ext. port</th><th>Internal IP</th><th>Int. port</th><th>Action</th>" \
     "</tr></thead>" \
@@ -119,11 +119,11 @@ onchange=\"if(!this.checked||confirm(t('Only clients with a fixed-IP reservation
     "<div class='card-head'><h2>Add port forward</h2><span class='meta'>NAT</span></div>" \
     "<form action='/mappings' method='GET'>" \
     "<table class='form-table'>" \
-    "<tr><td>Interface</td><td><select name='iface'>" PORTMAP_IFACE_OPTIONS "</select></td></tr>" \
-    "<tr><td>Protocol</td><td><select name='proto'><option value='TCP'>TCP</option><option value='UDP'>UDP</option></select></td></tr>" \
-    "<tr><td>External port</td><td><input type='number' name='ext_port' min='1' max='65535' placeholder='8080'/></td></tr>" \
-    "<tr><td>Internal IP</td><td><input type='text' name='int_ip' placeholder='IP or device name'/></td></tr>" \
-    "<tr><td>Internal port</td><td><input type='number' name='int_port' min='1' max='65535' placeholder='80'/></td></tr>" \
+    "<tr><td>Interface</td><td><select name='iface' aria-label='Interface'>" PORTMAP_IFACE_OPTIONS "</select></td></tr>" \
+    "<tr><td>Protocol</td><td><select name='proto' aria-label='Protocol'><option value='TCP'>TCP</option><option value='UDP'>UDP</option></select></td></tr>" \
+    "<tr><td>External port</td><td><input type='number' name='ext_port' min='1' max='65535' placeholder='8080' aria-label='External port'/></td></tr>" \
+    "<tr><td>Internal IP</td><td><input type='text' name='int_ip' placeholder='IP or device name' aria-label='Internal IP'/></td></tr>" \
+    "<tr><td>Internal port</td><td><input type='number' name='int_port' min='1' max='65535' placeholder='80' aria-label='Internal port'/></td></tr>" \
     "<tr><td colspan='2'><input type='submit' name='port_action' value='Add forward' class='ok-button'/></td></tr>" \
     "</table>" \
     "</form>" \

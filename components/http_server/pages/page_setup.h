@@ -27,13 +27,13 @@
     "<form action='/setup' method='GET'>" \
     "<h3>Access point</h3>" \
     "<table class='form-table'>" \
-    "<tr><td>SSID</td><td><input type='text' name='ap_ssid' value='%s' placeholder='Hotspot name'/></td></tr>" \
-    "<tr><td>Password</td><td><input type='password' name='ap_password' placeholder='unchanged'/></td></tr>" \
+    "<tr><td>SSID</td><td><input type='text' name='ap_ssid' value='%s' placeholder='Hotspot name' aria-label='SSID'/></td></tr>" \
+    "<tr><td>Password</td><td><input type='password' name='ap_password' placeholder='unchanged' aria-label='Password'/></td></tr>" \
     "</table>" \
     "<h3>Uplink (internet)</h3>" \
     "<table class='form-table'>" \
-    "<tr><td>SSID</td><td><input type='text' name='ssid' value='%s' placeholder='WiFi network'/></td></tr>" \
-    "<tr><td>Password</td><td><input type='password' id='sta_pw' name='password' placeholder='unchanged' oninput=\"document.getElementById('sta_op').checked=false;\"/></td></tr>" \
+    "<tr><td>SSID</td><td><input type='text' name='ssid' value='%s' placeholder='WiFi network' aria-label='SSID'/></td></tr>" \
+    "<tr><td>Password</td><td><input type='password' id='sta_pw' name='password' placeholder='unchanged' oninput=\"document.getElementById('sta_op').checked=false;\" aria-label='Password'/></td></tr>" \
     "<tr><td colspan='2'><label><input type='checkbox' id='sta_op' name='sta_open' value='1' %s onchange=\"if(this.checked)document.getElementById('sta_pw').value='';\"> <span class='hint'>Open network (no password)</span></label></td></tr>" \
     "<tr><td colspan='2'><input type='submit' value='Save &amp; reboot' class='ok-button'/></td></tr>" \
     "</table>" \
