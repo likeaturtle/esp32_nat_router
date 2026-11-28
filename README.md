@@ -1,6 +1,8 @@
 # ESP32 NAT Router
 
-This is a firmware to use the ESP32 as WiFi NAT router. It routes between the network of the AP interface and the STA or ETH interface as uplink network. It can also work as a VPN router using WireGuard as uplink.
+**English** | [简体中文](README.zh-CN.md)
+
+This is a firmware to use the ESP32 as WiFi NAT router. It routes between the network of the AP interface and the STA or ETH interface as uplink network. It can also work as a VPN router using WireGuard as uplink, and it comes with a bilingual (English/简体中文), responsive web UI.
 
 ## Video
 
@@ -41,15 +43,15 @@ Starting from this code base I started several spin-off projects with slightly d
 - **WPA2-Enterprise Support**: Connect to corporate networks (PEAP, TTLS, TLS) and convert them to WPA2-PSK
 - **5 GHz WiFi**: Dual-band support on ESP32-C5 with configurable band preference (auto/2.4 GHz/5 GHz)
 - **Ethernet Support**: Use a W32-ET01 board with LAN8720 PHY to get Ethernet uplink
-- **Web Interface**: Web UI with password protection for easy configuration
+- **Bilingual Web Interface**: Light, responsive web UI with an English/简体中文 switch in the top bar, password protection, and a shared login backoff with the SSH console
 - **Serial Console**: Full CLI for advanced configuration
-- **SSH Console**: Network-accessible CLI via SSH (encrypted connection, per-interface binding)
+- **SSH Console**: Network-accessible CLI via SSH (encrypted connection, per-interface binding, default port 22)
 - **LED Status Indicator**: Visual feedback via plain GPIO LED or addressable LED strip (WS2812/SK6812) with color-coded status
 - **OLED Display**: Status display on 72x40 I2C SSD1306 OLEDs (as found on some ESP32-C3 mini boards)
 - **MQTT Home Assistant**: Publish telemetry and per-client stats to MQTT with HA auto-discovery
 - **MCP Bridge (AI-Ready)**: BETA - Control the router from AI assistants (Claude, etc.) via the Model Context Protocol
 - **mDNS**: The router is reachable as `esp32-nat-router.local` via mDNS/Bonjour — no need to look up the IP address.
-- **OTA Updates**: Flash new firmware directly from the Web UI
+- **OTA Updates**: Flash new firmware directly from the Web UI, with build dates shown as ISO `YYYY-MM-DD` in every language
 
 The maximum number of simultaniously connected WiFi clients is 8 (5 on the ESP32c3) due to RAM limitations (uses about 5KB per client). Each of the features: Web Interface, PCAP Capture, Wireguard VPN, SSH Console, WPA Enterprise and MQTT Home Assistant require several KB of additional RAM. So using all of them at once will probably burst the ESP32's ressources. Unused/disabled features are optimized for minimal to no RAM usage. Have a look at remaining heap size if in doubt.
 
@@ -62,7 +64,24 @@ After first boot the ESP32 NAT Router will offer a WiFi network with an open AP 
 3. Configure your upstream WiFi and AP settings on the Getting Started page
 4. Click **Save & Reboot**
 
-<img src="https://raw.githubusercontent.com/martin-ger/esp32_nat_router/master/UI_Index.png">
+## Web Interface
+
+The UI is a light "instrument" theme: cards, small mono labels, a single accent colour, and a responsive layout that switches to one column below 560 px. The top bar has a language switch (English ⇄ 简体中文); the choice is remembered in the browser and applies to every page.
+
+| Dashboard (English) | 仪表盘（简体中文） |
+|---|---|
+| ![Dashboard](UI_Index.png) | ![仪表盘](UI_Index_zh.png) |
+
+| Configuration | Wi-Fi scan |
+|---|---|
+| ![Configuration](UI_Config.png) | ![Wi-Fi scan](UI_Scan.png) |
+
+Highlights:
+
+- **Every page translated**: labels, buttons, hints, placeholders, status text, error dialogs and the OTA/reboot screens all follow the selected language.
+- **Accessible**: form controls have accessible names, the error dialog is a proper `role="dialog"` with focus handling and Esc to close, scrollable tables are keyboard focusable, and focus rings are visible.
+- **Phone friendly**: wide tables fit the card (no clipped action buttons), long SSIDs and keys wrap instead of overflowing, and inputs use a 16 px font on small screens so iOS does not zoom on focus.
+- **Readable**: secondary text meets WCAG AA contrast, and status colours (connected / pending / disconnected) stay distinguishable without relying on colour alone.
 
 ## Flashing Pre-built Binaries
 
@@ -88,7 +107,7 @@ esptool.py --chip esp32 \
 0x20000 firmware_esp32/esp32_nat_router.bin
 ```
 
-Pre-built binaries are available for: **ESP32**, **ESP32-C3**, **ESP32-C5**, **ESP32-C6**, **ESP32-S3**, and **WT32-ETH01** (Ethernet).
+Pre-built binaries are available for: **ESP32**, **ESP32-C3**, **ESP32-C5**, **ESP32-C6**, **ESP32-S3**, **WT32-ETH01** and **Olimex ESP32-POE-ISO** (the last two are Ethernet-uplink variants).
 
 See the [Installation](https://github.com/martin-ger/esp32_nat_router/wiki/Installation) wiki page for all chip-specific commands.
 
@@ -98,12 +117,12 @@ Full documentation is available in the [Wiki](https://github.com/martin-ger/esp3
 
 | Page | Description |
 |------|-------------|
-| [Web Interface](https://github.com/martin-ger/esp32_nat_router/wiki/Web-Interface) | Web UI pages, security, backup/restore |
+| [Web Interface](https://github.com/martin-ger/esp32_nat_router/wiki/Web-Interface) | Web UI pages, language switch, security, backup/restore |
 | [WiFi and Network](https://github.com/martin-ger/esp32_nat_router/wiki/WiFi-and-Network) | DHCP reservations, port forwarding, WPA2-Enterprise, TTL, DNS |
 | [Firewall](https://github.com/martin-ger/esp32_nat_router/wiki/Firewall) | ACL packet filtering rules and configuration |
 | [Packet Capture](https://github.com/martin-ger/esp32_nat_router/wiki/Packet-Capture) | PCAP streaming to Wireshark |
 | [WireGuard VPN](https://github.com/martin-ger/esp32_nat_router/wiki/WireGuard-VPN) | VPN tunnel configuration and server setup |
-| [Remote Console](https://github.com/martin-ger/esp32_nat_router/wiki/Remote-Console) | Network-accessible CLI via TCP |
+| [Remote Console](https://github.com/martin-ger/esp32_nat_router/wiki/Remote-Console) | Network-accessible CLI over SSH |
 | [Security](https://github.com/martin-ger/esp32_nat_router/wiki/Security) | Hardening guide: interface binding, VPN, ACL, credential handling |
 | [MQTT Home Assistant](https://github.com/martin-ger/esp32_nat_router/wiki/MQTT-Home-Assistant) | MQTT telemetry with HA auto-discovery |
 | [MCP Bridge](https://github.com/martin-ger/esp32_nat_router/wiki/MCP-Bridge) | AI assistant integration via Model Context Protocol |
@@ -116,135 +135,27 @@ Full documentation is available in the [Wiki](https://github.com/martin-ger/esp3
 
 ## Building from Source
 
+The project is verified with **ESP-IDF 5.5.4**. Do not use ESP-IDF 6.x: the cJSON component (`json`) was removed there and configuration fails with `Failed to resolve component 'json' required by component 'main'`.
+
 ```bash
+# Classic single-target build (ESP32 by default, see ./sdkconfig.defaults)
 idf.py menuconfig    # Enable LWIP IP forwarding, NAT, and L2-to-L3 copy
 idf.py build
 idf.py flash monitor
 ```
 
-See the [Building](https://github.com/martin-ger/esp32_nat_router/wiki/Building) wiki page for PlatformIO, WT32-ETH01, and multi-target build instructions.
-
-## ESP32-S3 编译与烧录
-
-本章给出 ESP32-S3 从源码编译、烧录到串口监视的完整命令。项目按 **ESP-IDF 5.5.4** 验证通过；不要使用 ESP-IDF 6.x，cJSON 组件（`json`）在 6.x 中已被移除，配置阶段会报 `Failed to resolve component 'json' required by component 'main'`。
-
-### 1. 环境准备
+Scripts in the repository root build the other variants with the same layout:
 
 ```bash
-# 每开一个新终端都要激活一次（路径按实际安装位置替换）
-source ~/.espressif/tools/activate_idf_v5.5.4.sh
-idf.py --version    # 应输出 ESP-IDF v5.5.4
+./build_esp32s3.sh                  # ESP32-S3, uses build_esp32s3/ + sdkconfig.esp32s3
+./build_esp32s3.sh --flash          # build and flash (auto-detects the port)
+./build_esp32s3.sh --monitor -p /dev/cu.usbmodem1101
+./build_all_targets.sh              # all seven variants, copies results to firmware_*/
 ```
 
-首次编译时组件管理器会下载 `esp_wireguard`、`led_strip`、`mdns`，需要能访问 GitHub。网络受限时可先设置代理：
+Each target has its own `build_<target>/` directory and `sdkconfig.<target>` file; the mapping is in `build_all_targets.sh`. `./build_esp32s3.sh` activates ESP-IDF 5.5.4 itself (set `IDF_ACTIVATE=/path/to/activate_idf_v5.5.4.sh` if your installation lives elsewhere).
 
-```bash
-export https_proxy=http://127.0.0.1:7890 http_proxy=http://127.0.0.1:7890
-```
-
-组件下载完成后保存在 `managed_components/`（已被 git 忽略），之后重新编译不再需要联网。
-
-### 2. 编译
-
-```bash
-cd esp32_nat_router
-
-idf.py -B build_esp32s3 \
-       -D SDKCONFIG=sdkconfig.esp32s3 \
-       -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3" \
-       set-target esp32s3
-
-idf.py -B build_esp32s3 \
-       -D SDKCONFIG=sdkconfig.esp32s3 \
-       build
-```
-
-说明：
-
-- `-B build_esp32s3` 和 `-D SDKCONFIG=sdkconfig.esp32s3` 要在**每次** `idf.py` 调用时都带上，否则会退回默认的 `build/` 和 `sdkconfig`。
-- `sdkconfig.defaults.esp32s3` 是 S3 专用覆盖项，默认把日志控制台放在原生 USB Serial/JTAG 上。
-- 编译产物在 `build_esp32s3/`：`esp32_nat_router.bin`、`bootloader/bootloader.bin`、`partition_table/partition-table.bin`、`ota_data_initial.bin`。
-- 编译结束会打印应用占用 ota_0 的比例；默认分区表下 ota_0 为 1536 KiB。
-- 需要一次编译全部芯片目标时，用 `./build_all_targets.sh`。
-
-也可以直接用仓库根目录的 S3 脚本（自动激活 ESP-IDF 5.5.4、检查目标芯片并汇总产物；
-除 `--help` 外，构建/烧录/清理/`--dry-run` 都会先自动激活，不需要提前 `source`）：
-
-```bash
-./build_esp32s3.sh                    # 构建（首次会自动配置 target）
-./build_esp32s3.sh --clean            # 先 fullclean 再构建
-./build_esp32s3.sh --flash            # 构建后烧录（自动选择串口）
-./build_esp32s3.sh -p /dev/cu.usbmodem1101 --monitor
-./build_esp32s3.sh --dry-run          # 只打印 idf.py 命令
-```
-
-脚本使用 `build_esp32s3/` 和 `sdkconfig.esp32s3`，与上面的手动命令一致；激活默认走
-`~/.espressif/tools/activate_idf_v5.5.4.sh`，路径不同时可用
-`IDF_ACTIVATE=/path/to/activate_idf_v5.5.4.sh` 指定。
-
-### 3. 烧录
-
-先确认端口。多数 S3 开发板有两个 USB 口：
-
-| 接口 | 设备名（macOS） | 用途 |
-|---|---|---|
-| UART（CP2102 / CH340） | `/dev/cu.usbserial-*`、`/dev/cu.wchusbserial-*` | 可烧录；看不到应用日志（控制台在 USB-JTAG） |
-| USB（原生 USB-Serial-JTAG） | `/dev/cu.usbmodem*` | 可烧录，也能看到完整应用日志 |
-
-```bash
-ls /dev/cu.usb*
-```
-
-用 `idf.py` 烧录并打开监视（推荐接原生 USB 口）：
-
-```bash
-idf.py -B build_esp32s3 -D SDKCONFIG=sdkconfig.esp32s3 \
-       -p /dev/cu.usbmodem1101 -b 460800 flash monitor
-```
-
-只更新应用（日常改代码后最快，不动 bootloader 和分区表）：
-
-```bash
-idf.py -B build_esp32s3 -D SDKCONFIG=sdkconfig.esp32s3 \
-       -p /dev/cu.usbmodem1101 app-flash monitor
-```
-
-用 esptool 烧录（等价，便于脚本化）：
-
-```bash
-python -m esptool --chip esp32s3 -p /dev/cu.usbmodem1101 -b 460800 \
-  --before default_reset --after hard_reset write_flash \
-  --flash_mode dio --flash_size detect --flash_freq 80m \
-  0x0     build_esp32s3/bootloader/bootloader.bin \
-  0x8000  build_esp32s3/partition_table/partition-table.bin \
-  0xf000  build_esp32s3/ota_data_initial.bin \
-  0x20000 build_esp32s3/esp32_nat_router.bin
-```
-
-也可以直接使用构建目录里的参数文件：
-
-```bash
-cd build_esp32s3
-python -m esptool --chip esp32s3 -p /dev/cu.usbmodem1101 -b 460800 \
-  --before default_reset --after hard_reset write_flash "@flash_args"
-```
-
-> ESP32-S3 的 bootloader 偏移是 `0x0`（ESP32 才是 `0x1000`），应用位于 `0x20000`，不要混用其他芯片的参数。
-
-### 4. 串口日志与常见问题
-
-- 默认 S3 配置把控制台放在 USB Serial/JTAG（`CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y`）。只接 UART 口时，串口上只能看到 ROM 和二级 bootloader 的日志，看不到应用日志，这属于正常现象，不是烧录失败。
-- 若板子只有 UART 口、又需要应用日志，可把 `sdkconfig.defaults.esp32s3` 改为 UART 控制台，然后重新 `set-target`、`build`、烧录：
-
-  ```
-  CONFIG_ESP_CONSOLE_UART_DEFAULT=y
-  CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n
-  ```
-
-- 报 `Could not open ... the port is busy`：先退出占用串口的 `monitor`（`Ctrl+]`），或重新插拔 USB 后重试。
-- 连接不上时按住 **BOOT**，点一下 **RST/EN**，松开 BOOT 进入下载模式再烧。
-- 需要彻底清空 Flash：`idf.py -B build_esp32s3 -p /dev/cu.usbmodem1101 erase-flash`。
-- 烧录完成后，连接开放热点 `ESP32_NAT_Router`，浏览器打开 `http://192.168.4.1` 或 `http://esp32-nat-router.local` 进行配置。
+See the [Building](https://github.com/martin-ger/esp32_nat_router/wiki/Building) wiki page for PlatformIO and WT32-ETH01 instructions, and the [Chinese README](README.zh-CN.md#esp32-s3-编译与烧录) for a step-by-step ESP32-S3 walkthrough (toolchain activation, USB vs UART console, esptool offsets, troubleshooting).
 
 ## Performance
 
@@ -266,9 +177,9 @@ Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
 * Redistributions of source code must retain the above copyright notice, this
   list of conditions and the following disclaimer.
-* Redistributions in binary form must reproduce the above copyright notice, this
-  list of conditions and the following disclaimer in the documentation and/or
-  other materials provided with the distribution.
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
 * Neither the name of "Floorsense Ltd", "Agile Workspace Ltd" nor the names of
   its contributors may be used to endorse or promote products derived from this
   software without specific prior written permission.
