@@ -44,7 +44,7 @@ AS_IS = {
     "SSID", "AP", "STA", "ETH", "VPN", "NAT", "MAC", "DHCP", "PCAP", "IPv4",
     "IP", "TCP", "UDP", "ICMP", "WPA2", "WPA3", "WPA2 / WPA3", "PEAP", "TTLS",
     "TLS", "MSCHAPv2", "MSCHAP", "PAP", "CHAP", "GHz", "dBm", "N/A", "RF",
-    "IPv4", "telnet", "steps",
+    "IPv4", "SSH", "steps",
     "IEEE 802.11", "PHY", "MTU", "DNS", "RSSI", "WireGuard VPN",
     "2.4 / 5 GHz", "AA:BB:CC:DD:EE:FF", "esp32-nat-router", "vx",
     "web_ui bind all", "web_ui enable",

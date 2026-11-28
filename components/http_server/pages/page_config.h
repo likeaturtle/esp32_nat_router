@@ -124,10 +124,11 @@
     "</form>" \
     "</div>"
 
-/* Remote Console section - uses: rc_en_chk, rc_dis_chk, rc_color, rc_status, rc_kick, rc_port, rc_ap_chk, rc_sta_chk, rc_vpn_chk, rc_timeout */
+/* Remote Console section (SSH) - uses: rc_en_chk, rc_dis_chk, rc_color, rc_status, rc_kick,
+   rc_port, rc_ap_chk, rc_sta_chk, rc_vpn_chk, rc_timeout, rc_fp */
 #define CONFIG_CHUNK_RC \
     "<div class='card'>" \
-    "<div class='card-head'><h2>Remote console</h2><span class='meta'>telnet</span></div>" \
+    "<div class='card-head'><h2>Remote console</h2><span class='meta'>SSH</span></div>" \
     "<form action='' method='GET'>" \
     "<input type='hidden' name='rc_save' value='1'/>" \
     "<table class='form-table'>" \
@@ -143,6 +144,7 @@
     "<label><input type='checkbox' name='rc_bind_vpn' value='1' %s> <span class='hint'>VPN</span></label>" \
     "</td></tr>" \
     "<tr><td>Idle timeout</td><td><input type='number' name='rc_timeout' value='%lu' min='0' max='86400'/> <span class='hint'>seconds (0 = no timeout)</span></td></tr>" \
+    "<tr><td>SSH host key</td><td><code class='mono' style='word-break: break-all;'>%s</code></td></tr>" \
     "<tr><td colspan='2'><input type='submit' value='Save' class='ok-button'/></td></tr>" \
     "</table>" \
     "</form>" \

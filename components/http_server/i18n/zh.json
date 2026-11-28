@@ -245,6 +245,7 @@
     "Route all": "全局路由",
     "Rules are matched top-down. First match wins; no match means allow.": "规则自上而下匹配，命中第一条即生效；未命中则允许。",
     "Running": "当前分区",
+    "SSH host key": "SSH 主机密钥",
     "STA (WiFi)": "STA（Wi-Fi）",
     "Save": "保存",
     "Save & reboot": "保存并重启",
