@@ -501,11 +501,11 @@ class Manual:
 
     def _setup_props(self):
         cp = self.doc.core_properties
-        cp.title = "ESP32 NAT Router 产品说明书"
-        cp.subject = "ESP32 NAT Router 固件产品说明书"
-        cp.author = "ESP32 NAT Router 项目文档"
-        cp.keywords = "ESP32, NAT, 路由器, WireGuard, Web UI, CLI"
-        cp.comments = "依据 master 分支 v2.5.0 代码与 README 编写"
+        cp.title = "MetaMate Router 产品说明书"
+        cp.subject = "MetaMate Router（ESP32-S3）产品说明书"
+        cp.author = "MetaMate"
+        cp.keywords = "MetaMate Router, ESP32-S3, NAT, 路由器, WireGuard"
+        cp.comments = "面向 MetaMate Router 整机的产品说明书，固件版本 v2.5.0"
 
     # ---------------- header / footer ----------------
     def start_body_section(self, header_title="ESP32 NAT Router 产品说明书",

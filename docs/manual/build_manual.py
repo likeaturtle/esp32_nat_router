@@ -33,7 +33,7 @@ CHAPTER_MODULES = [
     "content_appendix",
 ]
 
-OUT_NAME = "ESP32_NAT_Router_产品说明书_V1.0.docx"
+OUT_NAME = "MetaMate_Router_产品说明书_V1.0.docx"
 
 
 def normalise(title: str) -> str:
@@ -46,7 +46,8 @@ def build(pages: dict | None = None, out: str | None = None) -> Path:
 
     m = Manual(toc_pages=pages)
     content_front.cover(m)
-    m.start_body_section()
+    m.start_body_section(header_title="MetaMate Router 产品说明书",
+                         header_right="2026.11（V1.0）")
     content_front.front_matter(m)
     marker = m.toc_block()
 

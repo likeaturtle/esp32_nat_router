@@ -1,18 +1,21 @@
-# ESP32 NAT Router 产品说明书（构建说明）
+# MetaMate Router 产品说明书（构建说明）
 
-本目录包含产品说明书的源文件、构建脚本与依据的调研笔记。
+本目录包含 MetaMate Router（ESP32-S3 整机）产品说明书的源文件、构建脚本与
+编写时依据的代码调研笔记。说明书只面向 ESP32-S3 整机，不涉及其他芯片、派生项目、
+开源仓库或用户自行刷机的内容。
 
 ## 交付物
 
 | 文件 | 说明 |
 |---|---|
-| `ESP32_NAT_Router_产品说明书_V1.0.docx` | 产品说明书（Word 格式，61 页） |
-| `ESP32_NAT_Router_产品说明书_V1.0.pdf` | 同一内容的 PDF（用 LibreOffice 渲染，用于校对分页） |
+| `MetaMate_Router_产品说明书_V1.0.docx` | 产品说明书（Word 格式，55 页） |
+| `MetaMate_Router_产品说明书_V1.0.pdf` | 同一内容的 PDF（用于校对分页） |
 
-说明书依据仓库 `master` 分支 v2.5.0 的代码、README、Web 界面截图与固件分区/构建脚本编写，
-覆盖 7 种固件变体、Web 界面、命令行、网络功能、升级方法、注意事项与 NVS 参数附录。
+说明书依据仓库 `master` 分支 v2.5.0 的设备行为、Web 界面截图与固件分区信息编写，
+覆盖 S3 硬件规格、Web 界面、命令行、网络功能、OTA 在线升级、售后 USB 恢复、
+使用注意事项与精简后的 NVS 参数附录。
 
-版式沿用参考文档 `Movio_产品说明书.docx` 的排版结构，配色改用固件 Web UI 的主题色
+版式沿用参考文档 `Movio_产品说明书.docx` 的排版结构，配色采用固件 Web UI 的主题色
 （`components/http_server/theme.css`）：暖中性底色、深绿强调色 `#1A5C4A`、
 成功/警告/危险三种语义色，表格表头与提示框均取自该色板。
 
@@ -48,5 +51,6 @@ python3 build_manual.py --pages build/pages_raw.json   # 3. 第二遍：回填�
 ## 内容基准
 
 - 固件版本：`PROJECT_VER = 2.5.0`（`CMakeLists.txt`）
-- 分支：`master`（提交 `a4ad86e`）
-- 硬件：ESP32 / S3 / C3 / C5 / C6（WiFi 上行）+ WT32-ETH01 / Olimex ESP32-POE-ISO（以太网上行）
+- 硬件：MetaMate Router（ESP32-S3，4 MB Flash，128×64 OLED）
+- 说明：界面截图中隐藏了顶栏品牌（固件 Web 界面目前仍显示内部代号，
+  正式出货前建议同步修改固件中的界面名称与启动横幅，再重新截图）

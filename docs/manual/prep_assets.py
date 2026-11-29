@@ -66,14 +66,12 @@ def save(im, name):
 # --------------------------------------------------------------------------
 def screenshots():
     specs = {
-        "ui_index.png": ("UI_Index_zh.png", None),
-        "ui_config.png": ("UI_Config_zh.png", None),
-        "ui_scan.png": ("UI_Scan_zh.png", None),
-        "ui_started.png": ("UI_Started.png", None),
-        "ui_mappings.png": ("UI_Mappings.png", (0, 0, 1200, 1150)),
-        "ui_firewall.png": ("UI_Firewall.png", (0, 0, 1200, 1330)),
-        "ui_vpn.png": ("UI_VPN.png", (0, 0, 1200, 1400)),
-        "hardware.png": ("ESP32-C3-OLED.png", None),
+        "ui_index.png": ("UI_Index_zh.png", (0, 72, 1200, 1137)),
+        "ui_config.png": ("UI_Config_zh.png", (0, 72, 1200, 800)),
+        "ui_started.png": ("UI_Started.png", (0, 72, 1200, 729)),
+        "ui_mappings.png": ("UI_Mappings.png", (0, 72, 1200, 1150)),
+        "ui_firewall.png": ("UI_Firewall.png", (0, 72, 1200, 1330)),
+        "ui_vpn.png": ("UI_VPN.png", (0, 72, 1200, 1400)),
     }
     for out_name, (src, box) in specs.items():
         im = load_rgb(ROOT / src)
@@ -145,16 +143,16 @@ def topology():
 
     # router
     rounded(d, (615, 105, 1015, 680), PANEL, ACCENT, 3, 20)
-    label(d, (815, 160), "ESP32 NAT Router", f_title, INK)
-    label(d, (815, 200), "固件 v2.5.0", f_small, GRAY_LIGHT)
+    label(d, (815, 160), "MetaMate Router", f_title, INK)
+    label(d, (815, 200), "ESP32-S3 · 固件 v2.5.0", f_small, GRAY_LIGHT)
     d.line([(675, 235), (955, 235)], fill=(227, 226, 220), width=2)
     label(d, (815, 275), "AP  192.168.4.1/24", f_body_b, INK)
     label(d, (815, 322), "DHCP · NAT · ACL · 统计", f_body, BODY)
-    label(d, (815, 369), "上行：WiFi STA / 以太网", f_body, BODY)
+    label(d, (815, 369), "上行：WiFi STA", f_body, BODY)
     label(d, (815, 412), "或 WireGuard 隧道", f_body, BODY)
     label(d, (815, 500), "Web UI · SSH CLI · MCP", f_small, GRAY)
     label(d, (815, 545), "默认热点 ESP32_NAT_Router", f_small, GRAY)
-    label(d, (815, 580), "http://esp32-nat-router.local", f_small, GRAY)
+    label(d, (815, 580), "mdns: esp32-nat-router.local", f_small, GRAY)
 
     # arrows router <-> upstream
     arrow(d, (1015, 430), (1215, 430), both=True)
@@ -166,7 +164,7 @@ def topology():
     label(d, (1395, 385), "ISP · 公司网络 · 光猫", f_body, BODY)
     label(d, (1395, 435), "由上级提供 DHCP 与 DNS", f_small, GRAY)
     label(d, (1395, 480), "NAT 后客户端共享一个地址", f_small, GRAY)
-    label(d, (1395, 525), "（STA / ETH / VPN 三种上行）", f_small, GRAY_LIGHT)
+    label(d, (1395, 525), "（WiFi STA 或 WireGuard 上行）", f_small, GRAY_LIGHT)
 
     im = im.crop((0, 40, W, 700))
     save(im, "diagram_topology.png")

@@ -16,13 +16,12 @@ def build(m):
         "表 4-1　命令行的三种入口",
         ["入口", "连接方式", "默认状态", "适用场景"],
         [
-            ["串口控制台", "UART0 115200 8N1（ESP32 / 以太网变体）或 "
-                          "USB Serial/JTAG（S3/C3/C5/C6）", "始终可用，无鉴权",
-             "首次配置、救砖、查看启动日志"],
+            ["串口控制台", "USB Serial/JTAG，115200 8N1", "始终可用，无鉴权",
+             "首次配置、查看启动日志、售后调试"],
             ["SSH 远程控制台", "SSH 密码登录，默认端口 22", "关闭，需手动开启",
              "日常远程维护、脚本化执行"],
-            ["MCP 桥（BETA）", "电脑上的 `esp_nat_bridge.py` 通过 SSH 执行命令",
-             "需自行部署", "让 AI 助手读取状态、调整配置"],
+            ["MCP 接入（BETA）", "通过配套 MCP 工具经 SSH 执行命令",
+             "需要配套工具", "让 AI 助手读取状态、调整配置"],
         ],
         widths=[3.2, 6.0, 3.2, 4.2], first_bold=True, size=9,
     )
@@ -32,14 +31,12 @@ def build(m):
     m.p("串口是设备的“带外管理”：不依赖网络，也不需要密码。上电后即可看到提示符 "
         "`esp32>`，支持方向键历史、TAB 补全与多行编辑，历史保留 100 条"
         "（启用存储时持久化到 FAT 分区）。")
-    m.code("""ESP32 NAT ROUTER
-Type 'help' to get the list of commands.
-Use UP/DOWN arrows to navigate through command history.
-Press TAB to autocomplete commands.
-esp32> show status""")
+    m.code("""esp32> help
+esp32> show status
+esp32> show config""")
     m.bullets([
-        "**没有退出命令**：离开串口监视请使用 `idf.py monitor` 的 `Ctrl+]`，"
-        "或直接关闭终端程序；`Ctrl+C` 只会中断当前行编辑。",
+        "**没有退出命令**：离开串口终端请直接关闭终端程序或断开连接；"
+        "`Ctrl+C` 只会中断当前行编辑。",
         "**命令行有长度上限**：最多 32 个参数、256 个字符；超长会被截断。",
         "**串口输出包含明文密码**：`show config` 在串口下显示 WiFi 与 AP 密码，"
         "通过 SSH 执行时才替换为 `***`。",
@@ -56,7 +53,7 @@ esp32> show status""")
         ["项目", "默认值", "说明"],
         [
             ["端口", "22", "1–65535，修改后需重启或禁用再启用"],
-            ["绑定接口", "仅 AP", "可勾选 AP / STA（以太网为 ETH）/ VPN；按连接本地地址过滤"],
+            ["绑定接口", "仅 AP", "可勾选 AP / 上行 / VPN；按连接本地地址过滤"],
             ["认证", "路由器密码", "用户名为任意值；**未设置路由器密码时拒绝一切登录**"],
             ["失败限制", "每连接 3 次", "握手与认证总时限 60 秒；与 Web 登录共享失败退避"],
             ["空闲超时", "300 秒", "0 表示不限制；`remote_console timeout` 可改"],
@@ -85,11 +82,8 @@ ssh admin@192.168.4.1 "restart\"""")
 
     # ------------------------------------------------------------------
     m.h2("4.4", "命令总览")
-    m.p("固件注册了 **50 条项目命令**，另有 ESP-IDF 内置的 `help`。"
-        "实际可用数量随目标芯片与上行方式变化：以太网上行变体没有 "
-        "`set_sta`/`set_sta_mac`/`scan`/`set_sta_band`，只有以太网变体有 "
-        "`set_ap_channel`，OLED 命令只在 C3/S3 上注册。"
-        "启用 mDNS 的构建还会额外注册一组 `mdns_*` 诊断命令（C5 无 mDNS）。")
+    m.p("设备注册了 **47 条项目命令**，另有内置的 `help`。"
+        "此外还会注册一组 `mdns_*` 诊断命令，用于 mDNS 名称与服务的排查。")
     m.p("命令名区分大小写，参数大多不区分。下表按用途分组，语法中的 `< >` 表示必填、"
         "`[ ]` 表示可选。")
 
@@ -99,7 +93,7 @@ ssh admin@192.168.4.1 "restart\"""")
         ["命令", "语法", "说明"],
         [
             ["help", "`help [<command>]`", "列出全部命令或某条命令的参数说明"],
-            ["version", "`version`", "芯片型号、核数、flash 容量与 ESP-IDF 版本（不含固件版本）"],
+            ["version", "`version`", "控制器型号、核数、Flash 容量与底层运行环境版本（不含固件版本）"],
             ["restart", "`restart`", "立即重启，不写 NVS"],
             ["factory_reset", "`factory_reset`", "清空全部配置并重启（等同长按 BOOT 5 秒）"],
             ["heap", "`heap`", "当前空闲堆与历史最小空闲堆"],
@@ -144,7 +138,6 @@ ssh admin@192.168.4.1 "restart\"""")
             ["set_sta_static", "`set_sta_static <ip> <mask> <gw>` / `set_sta_static dhcp`",
              "上行静态地址或回到 DHCP"],
             ["set_sta_mac", "`set_sta_mac <o1> … <o6>`", "上行 MAC（6 个十进制字节）"],
-            ["set_sta_band", "`set_sta_band <auto|2.4|5>`", "仅 C5：上行频段偏好"],
             ["scan", "`scan`", "扫描附近 WiFi，输出 SSID、信道、信号与加密方式"],
             ["set_hostname", "`set_hostname <name>`", "≤32 字符，仅字母数字连字符；影响 mDNS"],
             ["set_watchdog", "`set_watchdog <seconds>`", "上行掉线超时自动重启，0 关闭"],
@@ -155,13 +148,11 @@ ssh admin@192.168.4.1 "restart\"""")
             ["set_ap_hidden", "`set_ap_hidden <on|off>`", "隐藏 SSID"],
             ["set_ap_known_only", "`set_ap_known_only <on|off>`", "仅允许有固定地址的客户端接入"],
             ["set_ap_auth", "`set_ap_auth <wpa2|wpa3|wpa2wpa3>`", "AP 安全模式"],
-            ["set_ap_channel", "`set_ap_channel <0|1-13>`", "仅以太网上行；0 为自动"],
             ["ap", "`ap [enable|disable]`", "立即启停 AP 接口"],
             ["set_ap_nat", "`set_ap_nat <on|off>`", "关闭后为纯路由模式"],
             ["set_tx_power", "`set_tx_power <dBm>`", "0 为最大；2–20 dBm 立即生效"],
             ["set_wifi_country", "`set_wifi_country <CC>`", "两位国家码，默认 01（world-safe）"],
             ["set_antenna", "`set_antenna [<gpio>] <0|1> [<enable_gpio>]` / `off`", "板载 / 外置天线切换"],
-            ["set_rf_switch_XIAO", "`set_rf_switch_XIAO <0|1>`", "仅 C6：XIAO 板 RF 开关"],
         ],
         widths=[3.2, 7.4, 6.0], size=8.5, row_h_cm=0.3,
     )
@@ -185,13 +176,13 @@ ssh admin@192.168.4.1 "restart\"""")
             ["remote_console", "`remote_console status|enable|disable|port <p>|bind <ap,sta,vpn>|timeout <s>|kick`",
              "SSH 远程控制台管理"],
             ["mqtt", "`mqtt status|enable|disable|broker <uri>|user <用户名> <密码>|interval <5-3600>|rediscover`",
-             "MQTT Home Assistant 集成（编译期启用）"],
+             "MQTT Home Assistant 集成（随固件提供）"],
             ["set_ttl", "`set_ttl <0-255>`", "固定 TTL，0 关闭；常用于绕过热点检测"],
             ["set_led_gpio", "`set_led_gpio <gpio|none>`", "普通状态 LED，重启生效"],
             ["set_led_lowactive", "`set_led_lowactive <true|false>`", "LED 低电平有效，立即生效"],
             ["set_led_strip", "`set_led_strip <gpio|none>`", "WS2812/SK6812 灯带数据脚，重启生效"],
-            ["set_oled", "`set_oled [enable|disable]`", "仅 C3/S3：OLED 开关，重启生效"],
-            ["set_oled_gpio", "`set_oled_gpio <sda> <scl>`", "仅 C3/S3：OLED 的 I2C 引脚"],
+            ["set_oled", "`set_oled [enable|disable]`", "OLED 开关，重启生效"],
+            ["set_oled_gpio", "`set_oled_gpio <sda> <scl>`", "OLED 的 I2C 引脚，重启生效"],
         ],
         widths=[3.6, 7.6, 5.4], size=8.5, row_h_cm=0.3,
     )
@@ -231,11 +222,11 @@ pcap mode promisc
     m.p("命令行输出大多面向人阅读，格式可能随版本变化。若要用脚本解析，"
         "请只依赖 `show acl` 的结构：它以行首 `ACL: ` 分段（`to_esp` / `from_esp` / "
         "`to_ap` / `from_ap`），每段带一行 `Stats: allowed=N, denied=N, no_match=N`，"
-        "这正是 MCP 桥依赖的格式；改动这段文本必须同步更新桥接脚本。")
-    m.p("其余命令（`version`、`tasks`、`help`、`show routes` 等）的输出由 ESP-IDF 或 "
-        "lwIP 生成，不建议在脚本中做严格匹配。")
-    m.p("MCP 桥 `esp_nat_bridge.py` 是一条命令一次 SSH exec 的模型：它把结构化参数拼成"
-        "命令行、执行并取回标准输出，因此要求设备已开启 SSH 远程控制台并设置管理密码。"
+        "这是配套工具与自建脚本可以依赖的稳定结构。")
+    m.p("其余命令（`version`、`tasks`、`help`、`show routes` 等）的输出由底层系统组件"
+        "生成，不建议在脚本中做严格匹配。")
+    m.p("MCP 接入采用“一条命令一次 SSH 会话”的模型：配套工具把结构化参数拼成命令行、"
+        "执行并取回标准输出，因此要求设备已开启 SSH 远程控制台并设置管理密码。"
         "它适合让 AI 助手读取状态（`show status`、`show acl`）或做简单调整，"
         "不适合高频轮询——每次调用都会新建一次 SSH 连接。")
 
@@ -245,9 +236,9 @@ pcap mode promisc
         "表 4-7　命令生效时机",
         ["类别", "命令", "生效方式"],
         [
-            ["需要重启", "`set_sta`、`set_sta_static`、`set_sta_mac`、`set_sta_band`、"
+            ["需要重启", "`set_sta`、`set_sta_static`、`set_sta_mac`、"
                         "`set_ap`、`set_ap_ip`、`set_ap_mac`、`set_ap_dns`、`set_ap_hidden`、"
-                        "`set_ap_auth`、`set_ap_channel`、`set_ap_nat`、`set_hostname`、"
+                        "`set_ap_auth`、`set_ap_nat`、`set_hostname`、"
                         "`set_led_gpio`、`set_led_strip`、`set_oled`、`set_oled_gpio`、"
                         "`set_vpn`、`web_ui enable/disable/port`、`remote_console port/bind`",
              "执行 `restart` 或断电重上电"],
