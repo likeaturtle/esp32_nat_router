@@ -63,7 +63,7 @@ def build(m):
             ["分区表", "偏移 `0x8000`"],
             ["OTA 启动信息", "偏移 `0xf000`"],
             ["应用固件", "偏移 `0x20000`"],
-            ["Flash 模式 / 频率", "dio / 80 MHz，容量 4 MB"],
+            ["Flash 运行时模式 / 频率 / 容量", "QIO / 80 MHz / 8 MB"],
             ["烧录口", "USB Serial/JTAG（原生 USB 口）"],
         ],
         widths=[4.6, 12.0], first_bold=True, size=9,
@@ -76,8 +76,10 @@ python -m esptool --chip esp32s3 -p /dev/cu.usbmodem1101 -b 460800 \\
   0x8000  partition-table.bin \\
   0xf000  ota_data_initial.bin \\
   0x20000 firmware.bin""")
-    m.p("固件包中的文件可能使用其他名称，请以售后提供的文件为准。"
-        "如果设备无法进入下载模式，可按住 **BOOT** 键，点按一次 **RST/EN**，"
+    m.p("说明：设备运行时 Flash 工作在 QIO 模式；esptool 写入时使用 dio（与官方构建"
+        "脚本一致，启动后自动切换到 QIO）。固件包中的文件可能使用其他名称，"
+        "请以售后提供的文件为准。")
+    m.p("如果设备无法进入下载模式，可按住 **BOOT** 键，点按一次 **RST/EN**，"
         "松开 BOOT 后再执行烧录命令。烧录只写入上述四个文件时，用户配置（NVS 分区）"
         "会保留；若执行了整片擦除（`erase-flash`），配置与 OTA 状态都会清空，"
         "设备回到出厂状态。")

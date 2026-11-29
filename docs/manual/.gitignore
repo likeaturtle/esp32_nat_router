@@ -1,3 +1,6 @@
 # 生成物（由 prep_assets.py / build_manual.py 重新生成）
 build/
 __pycache__/
+
+# LibreOffice/Word 临时锁文件
+.~*

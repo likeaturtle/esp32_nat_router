@@ -199,7 +199,7 @@ def front_matter(m):
     _info_table(m, [
         ("产品名称", "MetaMate Router（ESP32-S3 智能路由器整机）"),
         ("产品类型", "软硬件一体的 WiFi NAT 路由器（整机）"),
-        ("核心硬件", "ESP32-S3 双核 240 MHz · 4 MB Flash · 128×64 OLED 状态屏"),
+        ("核心硬件", "ESP32-S3 双核 240 MHz · 8 MB Flash · 8 MB PSRAM"),
         ("适用固件", f"{VERSION}"),
         ("文档版本", DOC_VERSION),
         ("发布日期", DOC_DATE),

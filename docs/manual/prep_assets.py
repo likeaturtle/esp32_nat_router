@@ -151,8 +151,8 @@ def topology():
     label(d, (815, 369), "上行：WiFi STA", f_body, BODY)
     label(d, (815, 412), "或 WireGuard 隧道", f_body, BODY)
     label(d, (815, 500), "Web UI · SSH CLI · MCP", f_small, GRAY)
-    label(d, (815, 545), "默认热点 ESP32_NAT_Router", f_small, GRAY)
-    label(d, (815, 580), "mdns: esp32-nat-router.local", f_small, GRAY)
+    label(d, (815, 545), "默认热点 MetaMate_Router", f_small, GRAY)
+    label(d, (815, 580), "mdns: metamate-router.local", f_small, GRAY)
 
     # arrows router <-> upstream
     arrow(d, (1015, 430), (1215, 430), both=True)

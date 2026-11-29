@@ -83,6 +83,8 @@ ssh admin@192.168.4.1 "restart\"""")
     # ------------------------------------------------------------------
     m.h2("4.4", "命令总览")
     m.p("设备注册了 **47 条项目命令**，另有内置的 `help`。"
+        "其中 `set_oled` 与 `set_oled_gpio` 仅适用于带 OLED 的机型，"
+        "本机无显示屏，不需要使用。"
         "此外还会注册一组 `mdns_*` 诊断命令，用于 mDNS 名称与服务的排查。")
     m.p("命令名区分大小写，参数大多不区分。下表按用途分组，语法中的 `< >` 表示必填、"
         "`[ ]` 表示可选。")
@@ -152,7 +154,8 @@ ssh admin@192.168.4.1 "restart\"""")
             ["set_ap_nat", "`set_ap_nat <on|off>`", "关闭后为纯路由模式"],
             ["set_tx_power", "`set_tx_power <dBm>`", "0 为最大；2–20 dBm 立即生效"],
             ["set_wifi_country", "`set_wifi_country <CC>`", "两位国家码，默认 01（world-safe）"],
-            ["set_antenna", "`set_antenna [<gpio>] <0|1> [<enable_gpio>]` / `off`", "板载 / 外置天线切换"],
+            ["set_antenna", "`set_antenna [<gpio>] <0|1> [<enable_gpio>]` / `off`",
+             "天线切换（本机仅板载天线，无需使用）"],
         ],
         widths=[3.2, 7.4, 6.0], size=8.5, row_h_cm=0.3,
     )
@@ -178,11 +181,11 @@ ssh admin@192.168.4.1 "restart\"""")
             ["mqtt", "`mqtt status|enable|disable|broker <uri>|user <用户名> <密码>|interval <5-3600>|rediscover`",
              "MQTT Home Assistant 集成（随固件提供）"],
             ["set_ttl", "`set_ttl <0-255>`", "固定 TTL，0 关闭；常用于绕过热点检测"],
-            ["set_led_gpio", "`set_led_gpio <gpio|none>`", "普通状态 LED，重启生效"],
+            ["set_led_gpio", "`set_led_gpio <gpio|none>`", "普通 GPIO 指示灯（本机未使用）"],
             ["set_led_lowactive", "`set_led_lowactive <true|false>`", "LED 低电平有效，立即生效"],
-            ["set_led_strip", "`set_led_strip <gpio|none>`", "WS2812/SK6812 灯带数据脚，重启生效"],
-            ["set_oled", "`set_oled [enable|disable]`", "OLED 开关，重启生效"],
-            ["set_oled_gpio", "`set_oled_gpio <sda> <scl>`", "OLED 的 I2C 引脚，重启生效"],
+            ["set_led_strip", "`set_led_strip <gpio|none>`", "WS2812B LED 数据脚，重启生效"],
+            ["set_oled", "`set_oled [enable|disable]`", "仅 OLED 机型；本机无显示屏，不适用"],
+            ["set_oled_gpio", "`set_oled_gpio <sda> <scl>`", "仅 OLED 机型；本机无显示屏，不适用"],
         ],
         widths=[3.6, 7.6, 5.4], size=8.5, row_h_cm=0.3,
     )
