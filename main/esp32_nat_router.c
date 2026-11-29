@@ -1,4 +1,4 @@
-/* ESP32 NAT Router - Main application
+/* MetaMate Router - Main application
  *
  * Entry point, global variable definitions, WiFi/Ethernet initialization,
  * event handlers, LED status thread, and console REPL.
@@ -989,7 +989,7 @@ void eth_init(const char* static_ip, const char* subnet_mask, const char* gatewa
     }
     ESP_ERROR_CHECK(esp_eth_start(eth_handle));
 
-    ESP_LOGI(TAG, "Ethernet-to-WiFi NAT Router initialized");
+    ESP_LOGI(TAG, "Ethernet uplink initialized");
 }
 #else
 void wifi_init(const uint8_t* mac, const char* ssid, const char* ent_username, const char* ent_identity, const char* passwd, const char* static_ip, const char* subnet_mask, const char* gateway_addr, const uint8_t* ap_mac, const char* ap_ssid, const char* ap_passwd, const char* ap_ip)
@@ -1338,7 +1338,7 @@ void app_main(void)
     get_config_param_blob("ap_mac", &ap_mac, 6);
     get_config_param_str("ap_ssid", &ap_ssid);
     if (ap_ssid == NULL) {
-        ap_ssid = param_set_default("ESP32_NAT_Router");
+        ap_ssid = param_set_default("MetaMate_Router");
     }
     get_config_param_str("ap_passwd", &ap_passwd);
     if (ap_passwd == NULL) {
@@ -1724,16 +1724,16 @@ void app_main(void)
     /* Prompt to be printed before each line.
      * This can be customized, made dynamic, etc.
      */
-    const char* prompt = LOG_COLOR_I "esp32> " LOG_RESET_COLOR;
+    const char* prompt = LOG_COLOR_I "metamate> " LOG_RESET_COLOR;
 
     printf("\n"
-           "ESP32 NAT ROUTER\n"
+           "METAMATE ROUTER\n"
            "Type 'help' to get the list of commands.\n"
            "Use UP/DOWN arrows to navigate through command history.\n"
            "Press TAB when typing command name to auto-complete.\n");
 
 #if CONFIG_ETH_UPLINK
-    printf("\nESP32 Ethernet-to-WiFi NAT Router\n"
+    printf("\nMetaMate Router (Ethernet Uplink)\n"
            "Configure AP using 'set_ap' and restart.\n");
 #else
     if (strlen(ssid) == 0) {
@@ -1755,7 +1755,7 @@ void app_main(void)
         /* Since the terminal doesn't support escape sequences,
          * don't use color codes in the prompt.
          */
-        prompt = "esp32> ";
+        prompt = "metamate> ";
 #endif //CONFIG_LOG_COLORS
     }
 

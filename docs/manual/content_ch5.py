@@ -180,15 +180,15 @@ nc 192.168.4.1 19000 | wireshark -k -i -""")
         "表 5-6　MQTT 主题",
         ["主题", "方向", "内容"],
         [
-            ["`esp32_nat_router/state`", "发布", "上行状态、客户端数、收发字节、空闲堆、"
+            ["`metamate_router/state`", "发布", "上行状态、客户端数、收发字节、空闲堆、"
                                             "运行时间、RSSI、SSID、Web/SSH/AP 开关"],
-            ["`esp32_nat_router/availability`", "发布", "`online` / `offline`（遗嘱消息）"],
-            ["`esp32_nat_router/clients/<MAC>`", "发布", "仅有 DHCP 保留的客户端："
+            ["`metamate_router/availability`", "发布", "`online` / `offline`（遗嘱消息）"],
+            ["`metamate_router/clients/<MAC>`", "发布", "仅有 DHCP 保留的客户端："
                                                       "在线、收发、RSSI"],
-            ["`esp32_nat_router/command/restart`", "订阅", "任意消息触发重启"],
-            ["`esp32_nat_router/command/web_ui`", "订阅", "`ON` / `OFF` 开关 Web 界面"],
-            ["`esp32_nat_router/command/remote_console`", "订阅", "`ON` / `OFF` 开关 SSH"],
-            ["`esp32_nat_router/command/ap`", "订阅", "`ON` / `OFF` 开关 AP"],
+            ["`metamate_router/command/restart`", "订阅", "任意消息触发重启"],
+            ["`metamate_router/command/web_ui`", "订阅", "`ON` / `OFF` 开关 Web 界面"],
+            ["`metamate_router/command/remote_console`", "订阅", "`ON` / `OFF` 开关 SSH"],
+            ["`metamate_router/command/ap`", "订阅", "`ON` / `OFF` 开关 AP"],
         ],
         widths=[6.0, 1.6, 9.0], size=8.5,
     )

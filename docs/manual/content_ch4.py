@@ -29,11 +29,11 @@ def build(m):
     # ------------------------------------------------------------------
     m.h2("4.2", "串口控制台")
     m.p("串口是设备的“带外管理”：不依赖网络，也不需要密码。上电后即可看到提示符 "
-        "`esp32>`，支持方向键历史、TAB 补全与多行编辑，历史保留 100 条"
+        "`metamate>`，支持方向键历史、TAB 补全与多行编辑，历史保留 100 条"
         "（启用存储时持久化到 FAT 分区）。")
-    m.code("""esp32> help
-esp32> show status
-esp32> show config""")
+    m.code("""metamate> help
+metamate> show status
+metamate> show config""")
     m.bullets([
         "**没有退出命令**：离开串口终端请直接关闭终端程序或断开连接；"
         "`Ctrl+C` 只会中断当前行编辑。",
@@ -62,7 +62,7 @@ esp32> show config""")
         ],
         widths=[3.0, 3.0, 10.6], first_bold=True, size=9,
     )
-    m.p("SSH 支持两种用法：交互式 shell（登录后进入 `esp32>` 提示符）与 **exec 模式**"
+    m.p("SSH 支持两种用法：交互式 shell（登录后进入 `metamate>` 提示符）与 **exec 模式**"
         "——一条命令一次连接，命令输出即 SSH 的输出，退出码 0 表示成功、1 表示失败、"
         "127 表示未知命令。后者非常适合写脚本：")
     m.code("""# 交互式
@@ -193,7 +193,7 @@ ssh admin@192.168.4.1 "restart\"""")
         "注意区分“立即生效”与“重启生效”：标有“重启生效”的命令在 `restart` 之后才会起作用。")
     m.code("""# 1) 配置上行 WiFi 与热点（重启生效）
 set_sta OfficeWiFi my-secret-pass
-set_ap ESP32_NAT_Router ap-secret-pass
+set_ap MetaMate_Router ap-secret-pass
 restart
 
 # 2) 查看设备整体状态与固件信息

@@ -1,4 +1,4 @@
-/* ESP32 NAT Router — web UI theme "Instrument"
+/* MetaMate Router — web UI theme "Instrument"
  * Light, warm-neutral, hairline rules, deep-green signal accent.
  * Served uncompressed from flash at /style.css (see theme_css.h).
  * After editing, run: python3 tools/gen_theme_css.py

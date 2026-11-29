@@ -52,5 +52,5 @@ python3 build_manual.py --pages build/pages_raw.json   # 3. 第二遍：回填�
 
 - 固件版本：`PROJECT_VER = 2.5.0`（`CMakeLists.txt`）
 - 硬件：MetaMate Router（ESP32-S3，4 MB Flash，128×64 OLED）
-- 说明：界面截图中隐藏了顶栏品牌（固件 Web 界面目前仍显示内部代号，
-  正式出货前建议同步修改固件中的界面名称与启动横幅，再重新截图）
+- 固件已同步改为 MetaMate Router 品牌（Web 界面、启动横幅、默认热点/主机名、MQTT 主题）；
+  文档截图取自旧界面并隐藏了顶栏，重新烧录新固件后可替换为完整界面截图

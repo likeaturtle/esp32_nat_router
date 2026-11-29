@@ -40,13 +40,13 @@ DICT_FILE = BASE / "i18n" / "zh.json"
 
 # Labels that stay identical in Chinese (protocol names, units, brand).
 AS_IS = {
-    "ESP32 NAT Router", "ESP32 NAT Router (LAN)", "Web UI", "ESP-IDF",
+    "MetaMate Router", "MetaMate Router (LAN)", "Web UI",
     "SSID", "AP", "STA", "ETH", "VPN", "NAT", "MAC", "DHCP", "PCAP", "IPv4",
     "IP", "TCP", "UDP", "ICMP", "WPA2", "WPA3", "WPA2 / WPA3", "PEAP", "TTLS",
     "TLS", "MSCHAPv2", "MSCHAP", "PAP", "CHAP", "GHz", "dBm", "N/A", "RF",
     "IPv4", "SSH", "steps",
     "IEEE 802.11", "PHY", "MTU", "DNS", "RSSI", "WireGuard VPN",
-    "2.4 / 5 GHz", "AA:BB:CC:DD:EE:FF", "esp32-nat-router", "vx",
+    "2.4 / 5 GHz", "AA:BB:CC:DD:EE:FF", "metamate-router", "vx",
     "web_ui bind all", "web_ui enable",
 }
 # Fragments produced by concatenated C literals or macro boundaries.

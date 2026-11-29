@@ -22,9 +22,9 @@
  * streamed conditionally. Close it with THEME_TOPBAR_CLOSE. */
 #define THEME_TOPBAR_OPEN \
     "<header class='topbar'><div class='topbar-in'>" \
-    "<a class='brand' href='/' aria-label='ESP32 NAT Router home'>" \
+    "<a class='brand' href='/' aria-label='MetaMate Router home'>" \
     "<span class='brand-mark'>" THEME_BRAND_SVG "</span>" \
-    "<span class='brand-text'><span class='brand-name'>ESP32 NAT Router</span>" \
+    "<span class='brand-text'><span class='brand-name'>MetaMate Router</span>" \
     "<span class='brand-sub'>Web UI</span></span>" \
     "</a><div class='topbar-actions'>"
 
@@ -39,8 +39,8 @@
     "Log out</a>"
 
 #define THEME_FOOTER \
-    "<footer class='foot'><span>ESP32 NAT Router</span><span class='sep'>/</span>" \
-    "<a href='https://github.com/martin-ger/esp32_nat_router' target='_blank' rel='noopener'>Source code</a></footer>"
+    "<footer class='foot'><span>MetaMate Router</span><span class='sep'>/</span>" \
+    "<span class='mono'>Web UI</span></footer>"
 
 #define THEME_HOME_ROW \
     "<div class='home-row'><a class='btn-home' href='/'>&#8592; Home</a></div>"

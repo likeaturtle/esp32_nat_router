@@ -60,9 +60,9 @@ static const char *TAG = "remote_console";
 #define RC_CHAN_WINDOW      8192
 #define RC_CHAN_MAXPKT      SSH_MAX_DATA_CHUNK
 
-static const char *RC_PROMPT = "esp32> ";
+static const char *RC_PROMPT = "metamate> ";
 static const char *RC_WELCOME =
-    "\r\nESP32 NAT Router - Remote Console (SSH)\r\n"
+    "\r\nMetaMate Router - Remote Console (SSH)\r\n"
     "Type 'help' for commands, 'exit' to quit.\r\n\r\n";
 
 /* State */

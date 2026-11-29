@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-ESP32 NAT Router MCP Bridge
+MetaMate Router MCP Bridge
 
-MCP server that controls an ESP32 NAT Router via its remote console (SSH).
+MCP server that controls a MetaMate Router via its remote console (SSH).
 Uses fastmcp and asyncssh.
 
 Usage:
@@ -165,8 +165,8 @@ async def lifespan(server):
 # ---------------------------------------------------------------------------
 
 mcp = FastMCP(
-    "ESP32 NAT Router Bridge",
-    instructions="Control an ESP32 NAT Router via its remote console (SSH)",
+    "MetaMate Router Bridge",
+    instructions="Control a MetaMate Router via its remote console (SSH)",
     lifespan=lifespan,
 )
 
@@ -1103,7 +1103,7 @@ async def pcap_save(
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="ESP32 NAT Router MCP Bridge")
+    parser = argparse.ArgumentParser(description="MetaMate Router MCP Bridge")
     parser.add_argument(
         "--transport",
         choices=["stdio", "sse", "streamable-http"],

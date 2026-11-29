@@ -5,7 +5,7 @@
 
 /* Generated from theme.css by tools/gen_theme_css.py. Do not edit. */
 static const char theme_css[] =
-    "/* ESP32 NAT Router — web UI theme \"Instrument\"\n"
+    "/* MetaMate Router — web UI theme \"Instrument\"\n"
     " * Light, warm-neutral, hairline rules, deep-green signal accent.\n"
     " * Served uncompressed from flash at /style.css (see theme_css.h).\n"
     " * After editing, run: python3 tools/gen_theme_css.py\n"

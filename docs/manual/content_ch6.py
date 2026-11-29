@@ -75,8 +75,9 @@ python -m esptool --chip esp32s3 -p /dev/cu.usbmodem1101 -b 460800 \\
   0x0     bootloader.bin \\
   0x8000  partition-table.bin \\
   0xf000  ota_data_initial.bin \\
-  0x20000 esp32_nat_router.bin""")
-    m.p("如果设备无法进入下载模式，可按住 **BOOT** 键，点按一次 **RST/EN**，"
+  0x20000 firmware.bin""")
+    m.p("固件包中的文件可能使用其他名称，请以售后提供的文件为准。"
+        "如果设备无法进入下载模式，可按住 **BOOT** 键，点按一次 **RST/EN**，"
         "松开 BOOT 后再执行烧录命令。烧录只写入上述四个文件时，用户配置（NVS 分区）"
         "会保留；若执行了整片擦除（`erase-flash`），配置与 OTA 状态都会清空，"
         "设备回到出厂状态。")

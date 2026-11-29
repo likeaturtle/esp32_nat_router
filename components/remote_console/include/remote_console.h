@@ -1,6 +1,6 @@
 /**
  * @file remote_console.h
- * @brief Remote console for ESP32 NAT Router
+ * @brief Remote console for MetaMate Router
  *
  * Network-accessible CLI, served only over SSH (encrypted, password
  * authentication against the router password).

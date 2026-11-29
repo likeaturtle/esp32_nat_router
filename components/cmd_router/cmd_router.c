@@ -2216,7 +2216,7 @@ static int pcap(int argc, char **argv)
 
         printf("Captured: %lu packets\n", (unsigned long)pcap_get_captured_count());
         printf("Dropped:  %lu packets\n", (unsigned long)pcap_get_dropped_count());
-        printf("\nConnection: nc <esp32_ip> 19000 | wireshark -k -i -\n");
+        printf("\nConnection: nc <device_ip> 19000 | wireshark -k -i -\n");
     } else {
         printf("Invalid action. Use: pcap <mode|status|snaplen|start|stop>\n");
         return 1;

@@ -6,7 +6,7 @@ from docx_kit import TEXT_W_CM
 
 def build(m):
     m.h1("", "附录 A　持久化配置参数")
-    m.p("全部配置保存在 NVS 命名空间 `esp32_nat` 中，键名不超过 15 个字符。"
+    m.p("全部配置保存在设备内部存储中，键名不超过 15 个字符。"
         "下表按功能分组列出 75 个参数的类型、出厂默认值与含义，"
         "可作为配置备份内容与命令行参数的对照表。")
     m.note("提示：抓包的模式与快照长度不在 NVS 中（重启恢复默认）；"
@@ -18,7 +18,7 @@ def build(m):
         "表 A-1　系统与身份",
         ["键名", "类型", "出厂默认", "说明"],
         [
-            ["`hostname`", "str", "`esp32-nat-router`", "主机名，同时用于 mDNS 名"],
+            ["`hostname`", "str", "`metamate-router`", "主机名，同时用于 mDNS 名"],
             ["`tz`", "str", "UTC", "时区（POSIX TZ 字符串）"],
             ["`log_level`", "u8", "2（warn）", "全局日志级别 0–5"],
             ["`mac`", "blob 6B", "芯片默认", "覆写 STA 的 MAC"],
@@ -59,7 +59,7 @@ def build(m):
         "表 A-3　AP 与转发控制",
         ["键名", "类型", "出厂默认", "说明"],
         [
-            ["`ap_ssid` / `ap_passwd`", "str", "`ESP32_NAT_Router` / 空",
+            ["`ap_ssid` / `ap_passwd`", "str", "`MetaMate_Router` / 空",
              "热点名称与密码（密码为空或 <8 位即开放网络）"],
             ["`ap_ip`", "str", "`192.168.4.1`", "AP 地址，网段固定 /24"],
             ["`ap_disabled`", "i32", "0", "1 = 关闭 AP 接口"],

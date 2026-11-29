@@ -2,9 +2,9 @@
 #include "router_config.h"
 
 #if CONFIG_ETH_UPLINK
-#define INDEX_TITLE "ESP32 NAT Router (LAN)"
+#define INDEX_TITLE "MetaMate Router (LAN)"
 #else
-#define INDEX_TITLE "ESP32 NAT Router"
+#define INDEX_TITLE "MetaMate Router"
 #endif
 
 /* Index Page - Chunked for streaming.
@@ -56,7 +56,6 @@
     "<footer class='foot'>" \
     "<span class='mono'>v%s</span><span class='sep'>/</span>" \
     "<span>Build %s %s</span><span class='sep'>/</span>" \
-    "<span class='mono'>ESP-IDF " IDF_VER "</span><span class='sep'>/</span>" \
-    "<a href='https://github.com/martin-ger/esp32_nat_router' target='_blank' rel='noopener'>Source code</a>" \
+    "<span class='mono'>MetaMate Router</span>" \
     "</footer>" \
     "</main></body></html>"

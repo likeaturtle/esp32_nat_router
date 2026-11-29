@@ -42,7 +42,7 @@ static const char *TAG = "mqtt_ha";
 #define NVS_KEY_MQTT_INTV  "mqtt_intv"
 
 /* ---------- MQTT topics ---------- */
-#define TOPIC_PREFIX       "esp32_nat_router"
+#define TOPIC_PREFIX       "metamate_router"
 #define TOPIC_STATE        TOPIC_PREFIX "/state"
 #define TOPIC_AVAILABILITY TOPIC_PREFIX "/availability"
 #define TOPIC_CMD_RESTART  TOPIC_PREFIX "/command/restart"
@@ -67,7 +67,7 @@ static char s_pass[MQTT_CRED_MAX]  = "";
 static uint32_t s_interval         = CONFIG_MQTT_DEFAULT_INTERVAL;
 
 /* Cached device identity */
-static char s_device_id[32];   /* "esp32_nat_router_AABBCCDDEEFF" */
+static char s_device_id[32];   /* "metamate_router_AABBCCDDEEFF" */
 static char s_mac_str[13];     /* "AABBCCDDEEFF" */
 
 /* ---------- extern globals from main firmware ---------- */
@@ -87,7 +87,7 @@ static void build_device_id(void)
              "%02X%02X%02X%02X%02X%02X",
              mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     snprintf(s_device_id, sizeof(s_device_id),
-             "esp32_nat_router_%s", s_mac_str);
+             "metamate_router_%s", s_mac_str);
 }
 
 /* Shared device JSON fragment (embedded in every discovery payload). */

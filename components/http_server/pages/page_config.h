@@ -43,7 +43,7 @@
     "<tr><td>SSID</td><td><input type='text' name='ap_ssid' value='%s' placeholder='Network name' aria-label='SSID'/></td></tr>" \
     "<tr><td>Password</td><td><input type='password' id='ap_pw' name='ap_password' placeholder='unchanged' oninput=\"document.getElementById('ap_op').checked=false;\" aria-label='Password'/></td></tr>" \
     "<tr><td>AP IP address</td><td><input type='text' name='ap_ip_addr' value='%s' placeholder='192.168.4.1' aria-label='AP IP address'/></td></tr>" \
-    "<tr><td>Hostname</td><td><input type='text' name='ap_hostname' value='%s' placeholder='esp32-nat-router' maxlength='32' pattern='[A-Za-z0-9-]*' aria-label='Hostname'/></td></tr>" \
+    "<tr><td>Hostname</td><td><input type='text' name='ap_hostname' value='%s' placeholder='metamate-router' maxlength='32' pattern='[A-Za-z0-9-]*' aria-label='Hostname'/></td></tr>" \
     "<tr><td>DNS server</td><td><input type='text' name='ap_dns' value='%s' placeholder='empty = use upstream DNS' aria-label='DNS server'/></td></tr>" \
     "<tr><td>MAC address</td><td><input type='text' name='ap_mac' value='%s' placeholder='AA:BB:CC:DD:EE:FF' aria-label='MAC address'/></td></tr>" \
     CONFIG_CHUNK_AP_CHANNEL_ROW \
@@ -287,7 +287,7 @@
     ".then(function(res){" \
     "if(!res.ok){return res.text().then(function(t){throw new Error(t);});}" \
     "var cd=res.headers.get('Content-Disposition')||'';" \
-    "var fn='esp32_nat_config.json';" \
+    "var fn='metamate_router_config.json';" \
     "var m=cd.match(/filename=\"([^\"]+)\"/);" \
     "if(m)fn=m[1];" \
     "return res.blob().then(function(b){return{blob:b,fn:fn};});" \
