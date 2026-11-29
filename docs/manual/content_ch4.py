@@ -183,7 +183,7 @@ ssh admin@192.168.4.1 "restart\"""")
             ["set_ttl", "`set_ttl <0-255>`", "固定 TTL，0 关闭；常用于绕过热点检测"],
             ["set_led_gpio", "`set_led_gpio <gpio|none>`", "普通 GPIO 指示灯（本机未使用）"],
             ["set_led_lowactive", "`set_led_lowactive <true|false>`", "LED 低电平有效，立即生效"],
-            ["set_led_strip", "`set_led_strip <gpio|none>`", "WS2812B LED 数据脚，重启生效"],
+            ["set_led_strip", "`set_led_strip <gpio|none>`", "WS2812B LED 数据脚（默认 GPIO48），重启生效"],
             ["set_oled", "`set_oled [enable|disable]`", "仅 OLED 机型；本机无显示屏，不适用"],
             ["set_oled_gpio", "`set_oled_gpio <sda> <scl>`", "仅 OLED 机型；本机无显示屏，不适用"],
         ],

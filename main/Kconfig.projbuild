@@ -1,5 +1,14 @@
 menu "Example Configuration"
 
+    config LED_STRIP_DEFAULT_GPIO
+        int "Default WS2812B LED strip data GPIO (-1 = disabled)"
+        default -1
+        help
+            Default data GPIO for the on-board WS2812B/SK6812 status LED.
+            A value stored in NVS (key "ls_gpio") still takes precedence.
+            Set this per board in sdkconfig.defaults.<target> so a new device
+            drives its LED out of the box.
+
     config STORE_HISTORY
         bool "Store command history in flash"
         default y

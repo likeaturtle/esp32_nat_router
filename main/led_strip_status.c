@@ -6,6 +6,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include "sdkconfig.h"
 #include "led_strip_status.h"
 #include "router_config.h"
 #include "wifi_config.h"
@@ -14,7 +15,8 @@
 static const char *TAG = "led_strip";
 
 /* ---- Global ---- */
-int led_strip_gpio = -1;
+/* Board default from Kconfig; NVS key "ls_gpio" overrides it at boot. */
+int led_strip_gpio = CONFIG_LED_STRIP_DEFAULT_GPIO;
 
 /* ---- Private state (common) ---- */
 static volatile bool traffic_flag = false;
