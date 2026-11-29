@@ -429,6 +429,14 @@ class Manual:
         h2pf.left_indent = Pt(6.3)
         para_border(h2.element, left=(ACCENT, 22, 8))
 
+        # outline levels drive the Word TOC field (\o "1-2" / \u)
+        for name, lvl in (("Heading 1", 0), ("Heading 2", 1), ("Heading 3", 2)):
+            stl = st[name]
+            pPr = stl.element.get_or_add_pPr()
+            if pPr.find(qn("w:outlineLvl")) is None:
+                pPr.append(OxmlElement("w:outlineLvl"))
+            pPr.find(qn("w:outlineLvl")).set(qn("w:val"), str(lvl))
+
         h3 = st["Heading 3"]
         style_font(h3, size=11, bold=True, color=ACCENT_DARK)
         h3pf = h3.paragraph_format
@@ -500,6 +508,12 @@ class Manual:
                     left=(RULE, 4, 6), right=(RULE, 4, 6))
 
     def _setup_props(self):
+        # ask Word to refresh fields (TOC page numbers) when the file is opened
+        settings = self.doc.settings.element
+        if settings.find(qn("w:updateFields")) is None:
+            uf = OxmlElement("w:updateFields")
+            uf.set(qn("w:val"), "true")
+            settings.append(uf)
         cp = self.doc.core_properties
         cp.title = "MetaMate Router 产品说明书"
         cp.subject = "MetaMate Router（ESP32-S3）产品说明书"
@@ -847,7 +861,11 @@ class Manual:
         return marker
 
     def build_toc(self, marker):
-        """Create TOC heading + entries, then move them before marker."""
+        """TOC heading plus a real Word TOC field with cached entries.
+
+        The cached result carries the page numbers resolved from the rendered
+        PDF; updateFields makes Word refresh them when the document is opened.
+        """
         elems = []
         kicker = self.doc.add_paragraph(style="Normal")
         kicker.paragraph_format.page_break_before = True
@@ -855,7 +873,6 @@ class Manual:
         kicker.paragraph_format.space_after = Pt(2)
         kicker.paragraph_format.keep_with_next = True
         r = kicker.add_run("CONTENTS")
-        r.font.name = FONT_LATIN
         set_run_font(r, size=8.5, bold=True, color=ACCENT, spacing_pt=1.2)
         elems.append(kicker._p)
 
@@ -868,24 +885,45 @@ class Manual:
         set_run_font(r, size=24, bold=True, color=INK)
         elems.append(title._p)
 
-        for level, text in self.outline:
+        entries = list(self.outline)
+        last_p = None
+        for idx, (level, text) in enumerate(entries):
             style = "toc 1" if level == 1 else "toc 2"
             p = self.doc.add_paragraph(style=style)
+            last_p = p
+            if idx == 0:
+                # field begin + instruction + separator, then the cached result
+                rb = p.add_run()
+                set_run_font(rb, size=10.5)
+                rb._r.append(_el("w:fldChar", fldCharType="begin", dirty="true"))
+                ri = p.add_run()
+                it = OxmlElement("w:instrText")
+                it.set(qn("xml:space"), "preserve")
+                it.text = ' TOC \\o "1-2" \\h \\z \\u '
+                ri._r.append(it)
+                rs = p.add_run()
+                set_run_font(rs, size=10.5)
+                rs._r.append(_el("w:fldChar", fldCharType="separate"))
             r = p.add_run(text)
-            set_run_font(r, size=10.5 if level == 1 else 9.5,
+            set_run_font(r, size=10.5 if level == 1 else 10,
                          bold=(level == 1), color=INK if level == 1 else BODY)
             page = self.toc_pages.get(" ".join(text.split()), 0)
             r = p.add_run("\t" + (str(page) if page else "—"))
-            set_run_font(r, size=10 if level == 1 else 9,
+            set_run_font(r, size=10 if level == 1 else 9.5,
                          bold=(level == 1),
                          color=GRAY if level == 1 else GRAY_LIGHT)
             elems.append(p._p)
 
+        if last_p is not None:
+            re_ = last_p.add_run()
+            set_run_font(re_, size=10.5)
+            re_._r.append(_el("w:fldChar", fldCharType="end"))
+
         hint = self.doc.add_paragraph(style="小注")
         hint.paragraph_format.space_before = Pt(10)
         r = hint.add_run(
-            "提示：目录页码按 v2.5.0 文档排版生成；若后续增删内容，"
-            "请以实际页码为准。")
+            "提示：目录由 Word 自动生成。若页码未刷新，请右键单击目录并选择"
+            "“更新域”（或按 F9）后选择“更新整个目录”。")
         set_run_font(r, size=8.5, color=GRAY_LIGHT)
         elems.append(hint._p)
 
