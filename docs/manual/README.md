@@ -31,7 +31,7 @@ content_ch1.py … content_ch7.py
 content_appendix.py # 附录 A（NVS 参数）/ B（术语表）/ C（修订记录）
 quickstart/build_quickstart.py
                     # 快速上手指南：独立入口，复用 docx_kit 样式与同一批截图
-prep_assets.py      # 裁剪界面截图（页面整体 + 内容栏局部）、绘制拓扑、数据流与设备示意图
+prep_assets.py      # 裁剪界面截图（页面整体 + 内容栏局部）、绘制拓扑与数据流示意图
 tools/preview_ui.py # 按固件页面模板 + 示例数据渲染中文界面截图（headless Chrome）
 pdf_outline.py      # 从 PDF 书签中提取各标题页码，用于生成目录页码
 media/              # 中文界面整页截图（快速开始 / 映射 / 防火墙 / VPN 的裁剪源）
@@ -59,7 +59,8 @@ python3 tools/preview_ui.py --report   # 打印卡片边界，用于更新 prep_
 `quickstart/build_quickstart.py` 生成面向普通用户的 12 页指南：不需要命令行、
 不展开参数细节，只讲“连热点 → 打开 192.168.4.1 → 填写两个 Wi-Fi → 确认能上网”，
 再追加日常使用、常见问题与安全售后。版式、配色、页眉页脚与说明书一致
-（复用 `docx_kit.Manual`），插图复用同一批中文界面截图。
+（复用 `docx_kit.Manual`），插图复用同一批中文界面截图；第 1 章的实物标注图取自
+`media/device_ports.jpg`（由产品照片加 1–4 号标注）。
 
 ```bash
 python3 quickstart/build_quickstart.py                       # 生成 docx

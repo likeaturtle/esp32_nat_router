@@ -36,6 +36,7 @@ from docx_kit import (  # noqa: E402
 )
 
 ASSETS = MANUAL / "build" / "assets"
+MEDIA = MANUAL / "media"          # hand-made assets (device photo, previews)
 OUT_NAME = "MetaMate_Router_快速上手指南_V1.0.docx"
 
 VERSION = "v2.5.0"
@@ -45,10 +46,12 @@ BRAND = "MetaMate-Router"
 
 
 def fig(name: str) -> str:
-    path = ASSETS / name
-    if not path.exists():
-        raise SystemExit(f"missing {path}\n先运行 python3 docs/manual/prep_assets.py")
-    return str(path)
+    for base in (ASSETS, MEDIA):
+        path = base / name
+        if path.exists():
+            return str(path)
+    raise SystemExit(f"missing {ASSETS / name} / {MEDIA / name}\n"
+                     "先运行 python3 docs/manual/prep_assets.py")
 
 
 # --------------------------------------------------------------------------
@@ -278,7 +281,7 @@ def front_matter(m: Manual) -> None:
 
 def chapter_intro(m: Manual) -> None:
     m.h1("1", "开箱与准备")
-    m.p("这一章帮你认识设备上的两个“部件”：指示灯和 BOOT 键。"
+    m.p("这一章帮你认识设备上的接口、按键与指示灯。"
         "配置过程中如果卡住，先看一眼灯，往往就能知道问题在哪。")
 
     m.h2("1.1", "开箱后要准备什么")
@@ -307,22 +310,31 @@ def chapter_intro(m: Manual) -> None:
     )
 
     m.h2("1.3", "接口、按键与指示灯的位置")
-    m.p("下面这张示意图标出了接口、按键与两盏灯的位置。"
-        "用牙签或回形针轻按 BOOT 小孔即可触发出厂恢复。")
-    m.figure(fig("diagram_device.png"), 14.6,
-             "图 1-1　接口、按键与指示灯位置（示意图）")
-
-    m.h2("1.4", "BOOT 键与恢复出厂")
-    m.p("设备外壳上有一颗小按键 `BOOT`，它只有一个用途：恢复出厂设置。"
-        "配置乱了、忘记密码、换了网络环境，都可以从这里重新开始。")
-    m.steps([
-        "保持设备通电。",
-        "用牙签或回形针按住 `BOOT` 约 5 秒，直到状态灯红蓝快速交替。",
-        "松开按键，设备自动重启并清除全部配置，之后按第 2 章重新配置。",
+    m.p("下图是设备的实物照片，四个红色标注对应四个需要认识的位置：")
+    m.figure(fig("device_ports.jpg"), 8.8,
+             "图 1-1　接口、按键与指示灯位置（实物标注）")
+    m.bullets([
+        "**① 供电及串口 Type-C 口**：接 USB 电源（5 V/1 A 以上），也是调试串口，"
+        "可连接电脑查看日志。",
+        "**② WS2812B 全彩灯**：设备的状态灯，颜色含义见上一节。",
+        "**③ Reset 键**：短按重启设备，已保存的配置不受影响。",
+        "**④ BOOT 键**：长按约 5 秒恢复出厂设置，操作方法见下一节。",
     ])
-    m.callout("warn", "这个操作无法撤销", [
-        "Wi-Fi 名称与密码、管理密码、端口转发、固定 IP 等设置都会被清除。"
-        "确认没有需要保留的配置再按。",
+
+    m.h2("1.4", "Reset 键与 BOOT 键")
+    m.p("两颗按键的分工完全不同，按错了会丢配置，请先看清再按：")
+    m.table(
+        "表 1-2　两颗按键的作用",
+        ["按键", "操作", "结果"],
+        [
+            ["Reset", "短按一次", "立即重启，配置保留；设备无响应时使用"],
+            ["BOOT", "按住约 5 秒", "状态灯红蓝快闪后重启，清除全部配置（不可撤销）"],
+        ],
+        widths=[3.0, 4.6, 9.0], first_bold=True, size=9,
+    )
+    m.callout("warn", "恢复出厂无法撤销", [
+        "Wi-Fi 名称与密码、管理密码、端口转发等设置都会被清除；"
+        "只是设备卡住时，请短按 `Reset` 重启。",
     ])
 
 
