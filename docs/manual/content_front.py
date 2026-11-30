@@ -15,7 +15,7 @@ from docx_kit import (
 VERSION = "v2.5.0"
 DOC_VERSION = "V1.0"
 DOC_DATE = "2026 年 11 月"
-BRAND = "MetaMate"
+BRAND = "MetaMate-Router"
 PRODUCT = "MetaMate Router"
 PRODUCT_CN = "智能路由器"
 
