@@ -586,44 +586,6 @@ def page_faq() -> Board:
     return b
 
 
-def page_service() -> Board:
-    b = Board()
-    b.head("PACKAGE & SERVICE", "包装、保修与支持",
-           "开箱即用：设备已预装固件并完成出厂测试。")
-    y = b.y
-    b.text(M, y, "包装清单", 42, ACCENT_DARK, bold=True)
-    yy = y + 76
-    for item, note in [
-        ("MetaMate-Router 整机 × 1", "已预装 v2.5.0 固件"),
-        ("快速上手指南 × 1", "12 页，三步连上网"),
-        ("电源与 USB 线", "需自备：5 V / 1 A 以上"),
-    ]:
-        b.badge(M + 16, yy + 22, "·", size=24, r=11, fill=ACCENT)
-        b.text(M + 54, yy, item, 36, INK, bold=True)
-        b.text(M + 700, yy + 4, note, 32, GRAY)
-        b.rule(yy + 74, RULE_SOFT)
-        yy += 112
-    b.y = yy + 30
-
-    b.text(M, b.y, "售后与保修", 42, ACCENT_DARK, bold=True)
-    b.y += 80
-    b.y = b.para(M, b.y,
-                 "需要技术支持或保修，请通过购买渠道或随产品提供的售后联系方式联系。"
-                 "报修前准备好：设备底部序列号、首页页脚显示的固件版本，"
-                 "以及你的连接方式与问题现象。", 34, BODY, width=CW, line=1.55)
-    b.y += 60
-    b.cards([
-        ("保修范围", "以购买时随附的说明为准；请勿自行拆机、改装或刷写非官方固件。"),
-        ("使用环境", "室内使用，保持通风；勿用劣质 USB 线或集线器。"),
-        ("配件说明", "仅支持 2.4 GHz 与板载天线，请勿加装外置天线。"),
-    ], cols=3, card_h=330, title_size=36, body_size=30)
-    b.y += 36
-    b.text(M, b.y, "更多功能与参数说明，见随产品提供的《MetaMate Router 产品说明书》。",
-           32, GRAY)
-    b.y += 60
-    return b
-
-
 PAGES = [
     ("01-cover.png", page_cover),
     ("02-scenes.png", page_scenes),
@@ -635,8 +597,36 @@ PAGES = [
     ("08-specs.png", page_specs),
     ("09-notice.png", page_notice),
     ("10-faq.png", page_faq),
-    ("11-service.png", page_service),
 ]
+
+
+def make_sheet(thumb_w=430, cols=3, gap=26, pad=40):
+    """Contact sheet of every generated page (preview only, not for upload)."""
+    files = sorted(OUT.glob("*.png"))
+    f = font(22, bold=True)
+    thumbs = []
+    for path in files:
+        im = Image.open(path).convert("RGB")
+        h = round(im.height * thumb_w / im.width)
+        thumbs.append((path.name, im.resize((thumb_w, h), Image.LANCZOS)))
+    rows = [thumbs[i:i + cols] for i in range(0, len(thumbs), cols)]
+    row_h = [max(t[1].height for t in r) + 46 for r in rows]
+    w = pad * 2 + cols * thumb_w + (cols - 1) * gap
+    h = pad + sum(row_h) + (len(rows) - 1) * gap + pad
+    sheet = Image.new("RGB", (w, h), WHITE)
+    d = ImageDraw.Draw(sheet)
+    y = pad
+    for row, rh in zip(rows, row_h):
+        x = pad
+        for name, im in row:
+            sheet.paste(im, (x, y))
+            d.rectangle((x, y, x + im.width, y + im.height), outline=RULE,
+                        width=2)
+            d.text((x, y + im.height + 12), name, font=f, fill=GRAY)
+            x += thumb_w + gap
+        y += rh + gap
+    sheet.save(HERE / "contact-sheet.png", optimize=True)
+    print(f"contact-sheet.png: {sheet.width}x{sheet.height}")
 
 
 def main():
@@ -647,6 +637,7 @@ def main():
             raise SystemExit(f"{name}: bad size {im.size}")
         im.save(OUT / name, optimize=True)
         print(f"{name}: {im.width}x{im.height}")
+    make_sheet()
 
 
 if __name__ == "__main__":
