@@ -64,20 +64,57 @@ def save(im, name):
 # --------------------------------------------------------------------------
 # Screenshots
 # --------------------------------------------------------------------------
+# Index / scan / config are captured with the UI language switched to Chinese.
+# The other pages are rendered from the current firmware templates by
+# tools/preview_ui.py (see docs/manual/media/, Chinese UI, sample data).
+MEDIA = Path(__file__).resolve().parent / "media"
+
+
 def screenshots():
+    # Page overviews: full-width render, header bar cropped off, cut at a card
+    # boundary so the figure never ends in the middle of a card.  The cards
+    # that follow are shown by the detail crops in detail_crops().
     specs = {
-        "ui_index.png": ("UI_Index_zh.png", (0, 72, 1200, 1137)),
-        "ui_config.png": ("UI_Config_zh.png", (0, 72, 1200, 800)),
-        "ui_started.png": ("UI_Started.png", (0, 72, 1200, 729)),
-        "ui_mappings.png": ("UI_Mappings.png", (0, 72, 1200, 1150)),
-        "ui_firewall.png": ("UI_Firewall.png", (0, 72, 1200, 1330)),
-        "ui_vpn.png": ("UI_VPN.png", (0, 72, 1200, 1400)),
+        "ui_index.png": (ROOT / "UI_Index_zh.png", (0, 72, 1200, 1137)),
+        "ui_started.png": (MEDIA / "ui_setup_zh.png", (0, 72, 1200, 700)),
+        "ui_mappings.png": (MEDIA / "ui_mappings_zh.png", (0, 72, 1200, 1312)),
+        "ui_firewall.png": (MEDIA / "ui_firewall_zh.png", (0, 72, 1200, 1130)),
+        "ui_vpn.png": (MEDIA / "ui_vpn_zh.png", (0, 72, 1200, 1303)),
     }
     for out_name, (src, box) in specs.items():
-        im = load_rgb(ROOT / src)
+        im = load_rgb(src)
         if box:
             im = im.crop(box)
         save(im, out_name)
+
+
+def detail_crops():
+    """Content-column crops of single page sections.
+
+    The full-page screenshots keep the whole 1200 px render, so the cards end
+    up only a third of the figure width and the field labels are unreadable in
+    print.  These crops cut to the page's content column (x 220–980) and to
+    card boundaries, which doubles the rendered text size.
+
+    The crop boxes track the images in docs/manual/media/; if the UI changes,
+    re-run tools/preview_ui.py --report to get the new card boundaries.
+    """
+    specs = {
+        # scan page: kicker + title + network table + action buttons
+        "ui_scan.png": (ROOT / "UI_Scan_zh.png", (230, 72, 970, 766)),
+        # config page: AP card (the overview crop would duplicate this card)
+        "ui_config_ap.png": (ROOT / "UI_Config_zh.png", (220, 173, 980, 781)),
+        # config page: station card incl. the WPA2-Enterprise fields
+        "ui_config_station.png": (ROOT / "UI_Config_zh.png", (220, 779, 980, 1436)),
+        # mappings page: port-forwarding table + add form
+        "ui_mappings_forward.png": (MEDIA / "ui_mappings_zh.png", (220, 1319, 980, 2011)),
+        # firewall page: add-rule form
+        "ui_firewall_rule.png": (MEDIA / "ui_firewall_zh.png", (220, 1137, 980, 1630)),
+        # vpn page: .conf import card
+        "ui_vpn_import.png": (MEDIA / "ui_vpn_zh.png", (220, 1310, 980, 1673)),
+    }
+    for out_name, (src, box) in specs.items():
+        save(load_rgb(src).crop(box), out_name)
 
 
 def favicon():
@@ -198,6 +235,7 @@ def pipeline():
 
 if __name__ == "__main__":
     screenshots()
+    detail_crops()
     favicon()
     topology()
     pipeline()

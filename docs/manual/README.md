@@ -8,7 +8,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `MetaMate_Router_产品说明书_V1.0.docx` | 产品说明书（Word 格式，55 页） |
+| `MetaMate_Router_产品说明书_V1.0.docx` | 产品说明书（Word 格式，58 页） |
 | `MetaMate_Router_产品说明书_V1.0.pdf` | 同一内容的 PDF（用于校对分页） |
 
 说明书依据仓库 `master` 分支 v2.5.0 的设备行为、Web 界面截图与固件分区信息编写，
@@ -27,10 +27,27 @@ docx_kit.py         # 样式与排版工具（页眉页脚、标题、表格、�
 content_front.py    # 封面、文档信息、前言、阅读约定
 content_ch1.py … content_ch7.py
 content_appendix.py # 附录 A（NVS 参数）/ B（术语表）/ C（修订记录）
-prep_assets.py      # 裁剪界面截图、绘制拓扑与数据流示意图
+prep_assets.py      # 裁剪界面截图（页面整体 + 内容栏局部）、绘制拓扑与数据流示意图
+tools/preview_ui.py # 按固件页面模板 + 示例数据渲染中文界面截图（headless Chrome）
 pdf_outline.py      # 从 PDF 书签中提取各标题页码，用于生成目录页码
+media/              # 中文界面整页截图（快速开始 / 映射 / 防火墙 / VPN 的裁剪源）
 build/assets/       # 生成用图片（截图与自绘示意图）
 research/           # 编写时依据的代码调研笔记（CLI / Web / 功能 / 构建 / NVS）
+```
+
+第 3 章的每个页面配 “页面整体 + 关键表单局部” 两张截图：整体图裁到卡片边界
+（不会在半张卡片中间截断），局部图取页面内容栏（x 220–980），使打印时字段名
+与取值可读。截图统一使用 Web 界面的简体中文（切到英文一样，只是文案不同）。
+
+界面截图来源：`UI_Index_zh.png`、`UI_Scan_zh.png`、`UI_Config_zh.png` 是设备截图；
+映射、防火墙、VPN、快速开始四页只有英文截图，改由 `tools/preview_ui.py` 渲染——
+它展开 `components/http_server` 里的页面模板，按 `http_server.c` 的格式串重放示例
+数据，内联 `theme.css` 与中英词典，用 headless Chrome 以 1200 px 视口截图，因此
+版式、配色与中文文案都来自固件本身。页面模板改动后重新渲染：
+
+```bash
+python3 tools/preview_ui.py            # -> media/*.png（重新截图）
+python3 tools/preview_ui.py --report   # 打印卡片边界，用于更新 prep_assets.py 的裁剪框
 ```
 
 ## 重新构建
@@ -54,4 +71,4 @@ python3 build_manual.py --pages build/pages_raw.json   # 3. 第二遍：回填�
 - 硬件：MetaMate Router（ESP32-S3-DevKitC-1-N8R8 规格：8 MB QIO Flash + 8 MB OPI PSRAM，
   无 OLED，仅板载天线，电源指示灯 + WS2812B 全彩 LED（数据脚 GPIO48））
 - 固件已同步改为 MetaMate Router 品牌（Web 界面、启动横幅、默认热点/主机名、MQTT 主题）；
-  文档截图取自旧界面并隐藏了顶栏，重新烧录新固件后可替换为完整界面截图
+  文档截图均隐藏了页面顶栏（品牌工具栏），图形在正文中只说明页面内容

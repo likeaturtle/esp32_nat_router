@@ -85,6 +85,8 @@ def build(m):
         "**扫描页不要求登录**：即使设置了密码，未登录者也能看到周围的 SSID、信号与加密方式，"
         "只是不能点击连接。",
     ])
+    m.figure("build/assets/ui_scan.png", 13.0,
+             "图 3-2　Wi-Fi 扫描页（简体中文，示例数据）")
 
     # ------------------------------------------------------------------
     m.h2("3.5", "配置页")
@@ -112,13 +114,15 @@ def build(m):
         ],
         widths=[4.6, 12.0], first_bold=True, size=9,
     )
+    m.figure("build/assets/ui_config_ap.png", 13.0,
+             "图 3-3　配置页 · 接入点卡片（简体中文，示例数据）")
     m.p("WPA2-Enterprise 的常见组合是 `PEAP` + `MSCHAPv2` 或 `TTLS` + `PAP`，"
         "两者都只要求用户名与密码；“身份（Identity）”留空时默认使用用户名。"
         "企业网络使用私有 CA 时，可以勾选“使用 CA 证书包”启用内置根证书校验；"
         "证书时间异常的环境可勾选“跳过证书时间校验”，但这会降低安全性，"
         "仅建议在实验网络使用。")
-    m.figure("build/assets/ui_config.png", 10.6,
-             "图 3-2　配置页（简体中文，示例数据）")
+    m.figure("build/assets/ui_config_station.png", 13.0,
+             "图 3-4　配置页 · 站点设置与 WPA2 企业级参数（简体中文，示例数据）")
 
     m.h3("远程控制台与抓包")
     m.table(
@@ -151,7 +155,7 @@ def build(m):
     m.h2("3.6", "映射页")
     m.p("映射页把三个相关功能放在一起：查看已连客户端、维护 DHCP 固定地址、配置端口转发。")
     m.figure("build/assets/ui_mappings.png", 12.0,
-             "图 3-3　映射页（英文界面，示例数据）")
+             "图 3-5　映射页 · 已连客户端与 DHCP 保留（简体中文，示例数据）")
     m.table(
         "表 3-5　映射页的三个区块",
         ["区块", "内容", "限制"],
@@ -168,6 +172,8 @@ def build(m):
     m.p("“仅允许已知客户端”相当于 MAC 白名单：开启后，只有下方保留表中存在固定地址的"
         "客户端才能连上热点（对新连接生效）。这与“阻止”单台设备是两种不同的控制手段："
         "`Block device` 只拒绝某一台设备，白名单则默认拒绝所有陌生人。")
+    m.figure("build/assets/ui_mappings_forward.png", 12.8,
+             "图 3-6　映射页 · 端口转发表与新增表单（简体中文，示例数据）")
     m.note("注意：新增保留或端口转发成功后页面不会跳转，刷新浏览器可能重复提交同样的操作；"
            "看到成功提示后请先返回首页再重新进入本页。")
 
@@ -176,7 +182,7 @@ def build(m):
     m.p("防火墙页对应控制台的 ACL 功能，用四个方向的列表过滤 IPv4 流量。"
         "每个方向最多 16 条规则，规则**自上而下匹配，命中第一条即生效；没有命中意味着放行**。")
     m.figure("build/assets/ui_firewall.png", 11.6,
-             "图 3-4　防火墙页（英文界面，示例数据）")
+             "图 3-7　防火墙页 · 四个方向的规则表（简体中文，示例数据）")
     m.table(
         "表 3-6　四个 ACL 方向",
         ["方向（代码名）", "过滤的流量"],
@@ -192,6 +198,8 @@ def build(m):
         "CIDR 或 DHCP 保留中的设备名）、源与目的端口（`*` 或具体端口）、动作组成。"
         "动作为“允许 + 监控”或“拒绝 + 监控”时，命中的数据包会额外被送入抓包缓冲，"
         "适合在不影响策略的前提下观察流量。")
+    m.figure("build/assets/ui_firewall_rule.png", 13.2,
+             "图 3-8　防火墙页 · 新增 ACL 规则表单（简体中文，示例数据）")
     m.callout("note", "规则顺序", [
         "表单标题写着“top of list”，但当前实现会把新规则写入第一个空槽位，"
         "通常表现为追加到已有规则之后，而不是插到最前面。"
@@ -202,8 +210,6 @@ def build(m):
     m.h2("3.8", "WireGuard VPN")
     m.p("VPN 页由状态卡、参数表单与配置文件导入三部分组成。状态卡实时显示隧道是否连通、"
         "隧道地址、MSS 钳制与 Path MTU 的取值、kill switch 与是否全流量路由。")
-    m.figure("build/assets/ui_vpn.png", 11.2,
-             "图 3-5　WireGuard VPN 页（英文界面，示例数据）")
     m.table(
         "表 3-7　VPN 参数",
         ["字段", "说明"],
@@ -222,6 +228,10 @@ def build(m):
         ],
         widths=[4.6, 12.0], first_bold=True, size=9,
     )
+    m.figure("build/assets/ui_vpn.png", 11.2,
+             "图 3-9　WireGuard VPN 页 · 状态与参数（简体中文，示例数据）")
+    m.figure("build/assets/ui_vpn_import.png", 12.6,
+             "图 3-10　WireGuard VPN 页 · 导入 .conf 配置（简体中文，示例数据）")
     m.p("最省事的配置方式是把服务端生成的 `.conf` 全文粘贴到“导入配置”文本框，"
         "点击“导入并重启”。固件会解析 `[Interface]` 与 `[Peer]` 段落，"
         "要求至少包含 `PrivateKey`、`PublicKey`、`Endpoint` 与 `Address` 四项，"
