@@ -10,6 +10,8 @@
 |---|---|
 | `MetaMate_Router_产品说明书_V1.0.docx` | 产品说明书（Word 格式，58 页） |
 | `MetaMate_Router_产品说明书_V1.0.pdf` | 同一内容的 PDF（用于校对分页） |
+| `MetaMate_Router_快速上手指南_V1.0.docx` | 面向普通用户的快速上手指南（Word 格式，12 页） |
+| `MetaMate_Router_快速上手指南_V1.0.pdf` | 同一内容的 PDF |
 
 说明书依据仓库 `master` 分支 v2.5.0 的设备行为、Web 界面截图与固件分区信息编写，
 覆盖 S3 硬件规格、Web 界面、命令行、网络功能、OTA 在线升级、售后 USB 恢复、
@@ -27,7 +29,9 @@ docx_kit.py         # 样式与排版工具（页眉页脚、标题、表格、�
 content_front.py    # 封面、文档信息、前言、阅读约定
 content_ch1.py … content_ch7.py
 content_appendix.py # 附录 A（NVS 参数）/ B（术语表）/ C（修订记录）
-prep_assets.py      # 裁剪界面截图（页面整体 + 内容栏局部）、绘制拓扑与数据流示意图
+quickstart/build_quickstart.py
+                    # 快速上手指南：独立入口，复用 docx_kit 样式与同一批截图
+prep_assets.py      # 裁剪界面截图（页面整体 + 内容栏局部）、绘制拓扑、数据流与设备示意图
 tools/preview_ui.py # 按固件页面模板 + 示例数据渲染中文界面截图（headless Chrome）
 pdf_outline.py      # 从 PDF 书签中提取各标题页码，用于生成目录页码
 media/              # 中文界面整页截图（快速开始 / 映射 / 防火墙 / VPN 的裁剪源）
@@ -48,6 +52,18 @@ research/           # 编写时依据的代码调研笔记（CLI / Web / 功能 
 ```bash
 python3 tools/preview_ui.py            # -> media/*.png（重新截图）
 python3 tools/preview_ui.py --report   # 打印卡片边界，用于更新 prep_assets.py 的裁剪框
+```
+
+## 快速上手指南
+
+`quickstart/build_quickstart.py` 生成面向普通用户的 12 页指南：不需要命令行、
+不展开参数细节，只讲“连热点 → 打开 192.168.4.1 → 填写两个 Wi-Fi → 确认能上网”，
+再追加日常使用、常见问题与安全售后。版式、配色、页眉页脚与说明书一致
+（复用 `docx_kit.Manual`），插图复用同一批中文界面截图。
+
+```bash
+python3 quickstart/build_quickstart.py                       # 生成 docx
+python3 quickstart/build_quickstart.py --out /tmp/quick.docx # 输出到别处
 ```
 
 ## 重新构建

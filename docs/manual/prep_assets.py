@@ -207,6 +207,48 @@ def topology():
     save(im, "diagram_topology.png")
 
 
+def device_diagram():
+    """Schematic of the enclosure: port, button and LEDs (not a photo)."""
+    W, H = 1600, 820
+    im = Image.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(im)
+    f_body = font(22, bold=True)
+    f_small = font(19)
+    f_title = font(27, bold=True)
+
+    body = (380, 200, 1080, 640)
+    rounded(d, body, (250, 249, 245), (203, 200, 192), 3, 28)
+    rounded(d, (402, 222, 1058, 618), None, (231, 229, 222), 2, 20)
+    label(d, (730, 385), "MetaMate Router", f_title, INK)
+    label(d, (730, 428), "ESP32-S3 · 2.4 GHz", f_small, GRAY_LIGHT)
+
+    # USB-C port on the left edge, label outside
+    d.rounded_rectangle((354, 360, 392, 480), radius=10, fill=(70, 72, 76))
+    label(d, (330, 400), "USB-C 供电", f_body, INK, "rm")
+    label(d, (330, 432), "5 V / 1 A 以上", f_small, GRAY, "rm")
+    d.line([(338, 416), (350, 416)], fill=(160, 158, 150), width=2)
+
+    # three callouts on the right edge, evenly spaced
+    rows = [
+        (300, "电源指示灯", "上电常亮 = 供电正常", (26, 92, 74), 9),
+        (420, "全彩状态灯", "红 / 绿 / 青白 / 红蓝", (26, 92, 74), 13),
+        (540, "BOOT 键", "用牙签按住约 5 秒", (70, 72, 76), 6),
+    ]
+    for cy, name, desc, color, r in rows:
+        cx = 1006
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=color)
+        if r > 8:
+            d.ellipse((cx - r - 6, cy - r - 6, cx + r + 6, cy + r + 6),
+                      outline=(176, 214, 196), width=3)
+        d.line([(cx + r + 4, cy), (1112, cy)], fill=(160, 158, 150), width=2)
+        label(d, (1122, cy - 20), name, f_body, INK, "lm")
+        label(d, (1122, cy + 12), desc, f_small, GRAY, "lm")
+
+    label(d, (800, 730), "示意图（以实物为准）：接口与灯位可能因批次略有差异",
+          f_small, GRAY_LIGHT)
+    save(im, "diagram_device.png")
+
+
 def pipeline():
     W, H = 1600, 300
     im = Image.new("RGB", (W, H), WHITE)
@@ -239,3 +281,4 @@ if __name__ == "__main__":
     favicon()
     topology()
     pipeline()
+    device_diagram()
